@@ -170,7 +170,7 @@ $('pest').addEventListener('click', () => {
   const vset = LAB.setThrowValue('v', r.v);
   $('pestn').textContent = 'Geschätzt: ' + fmt(r.v, 2) + ' m/s' + (lo && hi ? ' (Bandbreite ' + fmt(lo.v, 2) + '–' + fmt(hi.v, 2) + ' m/s)' : '') +
     ', mit Dart ' + d.slot + ' „' + d.name + '“ und den übrigen Wurfwerten wie eingestellt (Abwurfhöhe ' + fmt(+$('h').value, 2) + ' m, Abstand ' + fmt(+$('xb').value, 2) + ' m, Nickrate ' + fmt(+$('wp').value) + ' °/s, Anstellwinkel ' + fmt(+$('dl').value, 1) + '°). ' +
-    'Geschwindigkeits-Regler auf ' + fmt(vset, 1) + ' m/s gesetzt. Vorsicht: Die Schätzung gilt nur, wenn Anstellwinkel, Nickrate und Flight-Wirkung stimmen. Pendelt der Dart, steckt er steiler, als der Bogen allein ergibt, und die Schätzung fällt viel zu niedrig aus (Beispiel: Foto 26° ergab 5,3 m/s, die Zeitlupe zeigte 8,8 m/s). Zuverlässiger: Wurf per Video messen (Abschnitt 2).';
+    'Geschwindigkeits-Regler auf ' + fmt(vset, 1) + ' m/s gesetzt. Vorsicht: Die Schätzung gilt nur, wenn Anstellwinkel, Nickrate und Flight-Wirkung stimmen. Pendelt der Dart, steckt er steiler, als der Bogen allein ergibt, und die Schätzung fällt zu niedrig aus (Beispiel: Foto 26° ergab 5,3 m/s, die Zeitlupe desselben Spielers 6,35 m/s). Zuverlässiger: Wurf per Video messen (Abschnitt 2).';
 });
 // 2. Eindringwiderstand = Bewegungsenergie in Achsrichtung beim Auftreffen / gemessene Tiefe
 function showF() { $('pfn').textContent = 'Eindringwiderstand im Modell: ' + fmt(LAB.boardF(), 1) + ' N' + (LAB.boardFIsDefault() ? ' (Standard)' : ' (aus Foto kalibriert)') + '.'; }

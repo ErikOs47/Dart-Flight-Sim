@@ -8,7 +8,7 @@ const aeroCache={};
 const D=Math.PI/180,G=9.81,RHO=1.204,NU=1.5e-5; // Luft 20 °C
 const YB=1.73;                 // Bull-Höhe (m); Abstand Abwurf–Board ist Wurfparameter p.xb
 const GK=0.25;                 // Griff-Nickimpuls rad/s pro mm Abstand Griff–CG (Annahme)
-const F_RES=60;                // Eindringwiderstand Board (N): Tiefe ≈ 14 mm (Nutzerfoto) bei 25-g-Dart und ≈ 8,8 m/s (6 Zeitlupenvideos) -> 53–81 N; pro Wurf über p.fres änderbar
+const F_RES=35;                // Eindringwiderstand Board (N): Tiefe ≈ 14 mm (Nutzerfoto) bei 25-g-Dart und ≈ 6,35 m/s (6 Zeitlupenvideos, Maßstab Zollstock) -> 28–43 N; pro Wurf über p.fres änderbar
 const Q_HOLD=1000;              // Board-Haltemoment M = Q_HOLD · Eindringtiefe² (N·m, Tiefe in m; Annahme, siehe impact)                // Eindringwiderstand Board (N, Annahme)
 const CD_STEP=0.9,CD_CYL=1.1,CD_PLATE=1.17,D_SHAFT=4.8,D_TIP=1.6,R_HUB=2.4;
 // Flight-Umrisse: Länge mm, Masse g, Halbspannweite über Länge
