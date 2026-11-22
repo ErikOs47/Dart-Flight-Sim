@@ -27,7 +27,7 @@ const SEED=[
 {id:'target-littler-g1-23',brand:'Target',model:'Target Luke Littler G1 Prodigy',name:'Target Luke Littler G1 Prodigy (23 g)',short:'Littler G1',bw:23,len:52,dia:6.5,shape:'Gerade',bal:'Mitte',cg:50,url:SRC+'target-luke-littler-g1-prodigy-swiss-point-steel-tip-darts-23gm'}
 ];
 // Bei jeder Änderung an App oder Daten erhöhen (auch ?v= in index.html), damit Browser keine alte Version aus dem Cache nehmen
-const DATA_V='12';
+const DATA_V='13';
 const LS_KEY='dartlabor.custom.v1',OWN='Eigene';
 let brands=[],darts=SEED.slice(),custom=loadCustom(),brandSel='';
 function loadCustom(){try{const r=JSON.parse(localStorage.getItem(LS_KEY)||'[]');return Array.isArray(r)?r:[]}catch(e){return[]}}
@@ -42,7 +42,7 @@ const BASE={tip:25,shaft:30,shape:'n2',size:1,grip:24};
 function fromDart(d){return Object.assign({},BASE,{dartId:d.id,name:d.short||d.name,mod:false,wt:d.bw,bar:d.len,dia:d.dia,cg:d.cg})}
 let setups=[fromDart(SEED[0]),fromDart(SEED[1])],act=0,out=[null,null];
 function fit(cv,h){const dpr=window.devicePixelRatio||1,w=cv.clientWidth||300;cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c:c,W:w,H:h}}
-function build(s,ov){const p={wt:s.wt,bar:s.bar,dia:s.dia,cg:s.cg,tip:s.tip,shaft:s.shaft,shape:s.shape,size:s.size,wear:0,grip:0,ang:0,h:+$('h').value,v:+$('v').value,xb:+$('xb').value,psi:0,delta:+$('dl').value*D,eps:0,wp:+$('wp').value*D,wy:0,spin:5*2*Math.PI,wind:0,fres:boardF||F_RES};if(ov)Object.assign(p,ov);p.grip=p.tip+p.bar-Math.min(s.grip,p.bar);return p}
+function build(s,ov){const p={wt:s.wt,bar:s.bar,dia:s.dia,cg:s.cg,tip:s.tip,shaft:s.shaft,shape:s.shape,size:s.size,wear:0,grip:0,ang:0,h:+$('h').value,v:+$('v').value,xb:+$('xb').value,psi:0,delta:+$('dl').value*D,eps:0,wp:+$('wp').value*D,wy:0,spin:5*2*Math.PI,wind:0,fres:boardF||F_RES,kfl:+$('kf').value};if(ov)Object.assign(p,ov);p.grip=p.tip+p.bar-Math.min(s.grip,p.bar);return p}
 // Gleicher Wurf für beide Darts: Abwurfwinkel so, dass der Ziel-Dart (ref) den Bull trifft; der andere fliegt mit demselben Winkel
 let ref=0,refMiss=false,boardF=null; // boardF: Eindringwiderstand aus Foto-Kalibrierung (N), null = Standard F_RES
 function calcAll(){
@@ -92,7 +92,7 @@ $('wto').textContent=fmt(s.wt,1)+' g';$('baro').textContent=fmt(s.bar,2)+' mm';$
 $('cgo').textContent=fmt(s.cg)+' %';
 $('gro').textContent=s.grip+' mm';$('tipo').textContent=fmt(s.tip,1)+' mm';$('sho').textContent=fmt(s.shaft,1)+' mm';
 $('vo').textContent=fmt(+$('v').value,1)+' m/s';$('ho').textContent=fmt(+$('h').value,2)+' m';$('xbo').textContent=fmt(+$('xb').value,2)+' m';
-$('wpo').textContent=fmt(+$('wp').value)+' °/s';$('dlo').textContent=fmt(+$('dl').value,1)+'°';
+$('wpo').textContent=fmt(+$('wp').value)+' °/s';$('kfo').textContent=fmt(+$('kf').value,2);$('dlo').textContent=fmt(+$('dl').value,1)+'°';
 {const o=out[act],d=o.g.sCG-o.p.grip;$('grn').textContent='Griff '+fmt(Math.abs(d))+' mm '+(Math.abs(d)<3?'am':d>0?'vor dem':'hinter dem')+' Schwerpunkt → Griff-Anteil der Nickrate '+fmt(GK*d*(o.p.v/7)/D)+' °/s (grobe Annahme, siehe README).'}
 $('rfn').textContent='Abwurfwinkel '+fmt(out[0].ang,1)+'°: so eingestellt, dass Dart '+(ref?'B':'A')+' den Bull trifft. Dart '+(ref?'A':'B')+' fliegt mit exakt demselben Wurf.';
 $('nA').textContent=lbl(0);$('nB').textContent=lbl(1);
@@ -365,7 +365,7 @@ const d=byId(b.dataset.id);if(d){loadDart(d);showPicker(false)}
 $('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brandSel=b.dataset.b;renderBrands();renderList();$('list').scrollTop=0});
 const map={wt:'wt',bar:'bar',dia:'dia',cg:'cg',tip:'tip',sh:'shaft',gr:'grip'};
 Object.keys(map).forEach(id=>$(id).addEventListener('input',()=>{const s=setups[act];s.mod=s.mod||['wt','bar','dia','cg'].includes(id)||(s.mine&&['tip','sh'].includes(id));s[map[id]]=+$(id).value;recompute()}));
-const THROW=['v','h','xb','wp','dl'];
+const THROW=['v','h','xb','wp','dl','kf'];
 THROW.forEach(id=>$(id).addEventListener('input',recompute));
 function setRef(i){ref=i;$('rf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===i?'true':'false'))}
 $('rf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setRef(+b.dataset.r);recompute()});

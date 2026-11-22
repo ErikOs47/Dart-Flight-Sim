@@ -7,7 +7,7 @@
 <meta name="description" content="Darts vor dem Kauf per Flugsimulation vergleichen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <main>
@@ -221,6 +221,8 @@
 <div class="row"><label for="wp">Nickrate beim Abwurf</label><input type="range" id="wp" min="-1500" max="1500" step="10" value="0"><output id="wpo"></output></div>
 <div class="row"><label for="dl">Anstellwinkel beim Abwurf</label><input type="range" id="dl" min="-20" max="20" step="0.5" value="0"><output id="dlo"></output></div>
 <p class="note">Nickrate: wie schnell die Spitze beim Loslassen kippt (minus = Spitze nach unten), z. B. aus dem Handgelenk. Anstellwinkel: Spitze zeigt beim Loslassen höher (+) oder tiefer (−) als die Flugrichtung. Messwerte von Amateuren (Median): −412 °/s und +2,9° (James &amp; Potts 2018). Eigene Werte: Abschnitt 2 „Wurf per Video messen“.</p>
+<div class="row"><label for="kf">Flight-Wirkung (Kalibrierung)</label><input type="range" id="kf" min="0.2" max="1.5" step="0.01" value="1"><output id="kfo"></output></div>
+<p class="note">Faktor auf die ausrichtende Kraft der Flights im Modell (1 = unverändert). So einstellen, dass die Simulation gemessene Würfe nachbildet. Beispiel: 6 Zeitlupen-Würfe mit einem 25-g-Dart ergaben 0,35–0,4; mit 1 sagte das Modell für diese Würfe die Spitze nach oben voraus, tatsächlich steckten die Darts mit 24–29° Flight oben.</p>
 <div class="refrow"><span>Wurfstreuung</span><div class="ab" id="sgm" role="group" aria-label="Welche Wurfstreuung"><button data-m="std" aria-pressed="true">Standard</button><button data-m="mine" aria-pressed="false">Mein Wurf</button></div></div>
 <p class="note" id="sgn"></p>
 <details class="more" id="sgd"><summary>Streuung ansehen und anpassen (1 σ)</summary>
@@ -310,11 +312,11 @@
 </details>
 </section>
 </main>
-<script src="physics.js?v=12"></script>
-<script src="measure.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="video.js?v=12"></script>
-<script src="photo.js?v=12"></script>
-<script src="advisor.js?v=12"></script>
+<script src="physics.js?v=13"></script>
+<script src="measure.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="video.js?v=13"></script>
+<script src="photo.js?v=13"></script>
+<script src="advisor.js?v=13"></script>
 </body>
 </html>

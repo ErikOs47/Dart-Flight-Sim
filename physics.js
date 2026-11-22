@@ -8,7 +8,7 @@ const aeroCache={};
 const D=Math.PI/180,G=9.81,RHO=1.204,NU=1.5e-5; // Luft 20 °C
 const YB=1.73;                 // Bull-Höhe (m); Abstand Abwurf–Board ist Wurfparameter p.xb
 const GK=0.25;                 // Griff-Nickimpuls rad/s pro mm Abstand Griff–CG (Annahme)
-const F_RES=23;                // Eindringwiderstand Board (N): aus Nutzerfoto abgeleitet (Tiefe ≈ 14 mm bei 25 g, ≈ 5,3 m/s), vorher geschätzt 50 N; pro Wurf über p.fres änderbar
+const F_RES=60;                // Eindringwiderstand Board (N): Tiefe ≈ 14 mm (Nutzerfoto) bei 25-g-Dart und ≈ 8,8 m/s (6 Zeitlupenvideos) -> 53–81 N; pro Wurf über p.fres änderbar
 const Q_HOLD=1000;              // Board-Haltemoment M = Q_HOLD · Eindringtiefe² (N·m, Tiefe in m; Annahme, siehe impact)                // Eindringwiderstand Board (N, Annahme)
 const CD_STEP=0.9,CD_CYL=1.1,CD_PLATE=1.17,D_SHAFT=4.8,D_TIP=1.6,R_HUB=2.4;
 // Flight-Umrisse: Länge mm, Masse g, Halbspannweite über Länge
@@ -70,8 +70,9 @@ lens:[[p.bar*1e-3,Math.PI*db*p.bar*1e-6],[p.shaft*1e-3,Math.PI*D_SHAFT*p.shaft*1
 // Hautreibung (Blasius, laminar)
 function fricCdA(g,s){let r=0;for(let i=0;i<4;i++){const c=g.lens[i];r+=1.328/Math.sqrt(s*c[0]/NU)*c[1]}return r}
 // 3D-Starrkörper-Integration bis zum Board
+// p.kfl: Kalibrierfaktor auf die wirksame Flight-Fläche (Auftrieb und ausrichtendes Moment), 1 = unverändert
 function sim3(p,keep,dtv){
-const g=geom(p),ae=g.ae,dt=dtv||0.0005,l=(g.sCP-g.sCG)*1e-3,lb=g.lb,M=g.M,It=g.I,Ix=g.Ix,Se=ae.S*(1-p.wear),K1=ae.K1,RD=ae.RD,wind=p.wind;
+const g=geom(p),ae=g.ae,dt=dtv||0.0005,l=(g.sCP-g.sCG)*1e-3,lb=g.lb,M=g.M,It=g.I,Ix=g.Ix,Se=ae.S*(1-p.wear)*(p.kfl||1),K1=ae.K1,RD=ae.RD,wind=p.wind;
 const cgl=Math.cos(p.ang),sgl=Math.sin(p.ang);
 let vx=p.v*cgl*Math.cos(p.psi),vy=p.v*sgl,vz=p.v*cgl*Math.sin(p.psi);
 let x=0,y=p.h,z=0;

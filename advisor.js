@@ -76,7 +76,7 @@ function compute() {
 }
 // Nur neu rechnen, wenn sich Ausgangs-Setup, Wurf oder Streuung geändert haben (nicht beim Laden eines Vorschlags in den anderen Platz)
 let lastKey = '';
-function key() { return JSON.stringify([base, LAB.setup(base), ['v', 'h', 'xb', 'wp', 'dl'].map(id => $(id).value), LAB.sigName(), ['v', 'ang', 'dl', 'wp', 'h'].map(k => $('sg_' + k).value)]); }
+function key() { return JSON.stringify([base, LAB.setup(base), ['v', 'h', 'xb', 'wp', 'dl', 'kf'].map(id => $(id).value), LAB.sigName(), ['v', 'ang', 'dl', 'wp', 'h'].map(k => $('sg_' + k).value)]); }
 function schedule() { clearTimeout(timer); timer = setTimeout(() => { if (!searching && $('adv').open && key() !== lastKey) compute(); }, 350); }
 
 /* ---------- Zielsuche ---------- */

@@ -68,4 +68,16 @@ function dart(over) {
   const soft = PH.impact(p, r, g, 10); assert(!soft.held && soft.steck < s0, 'weiches Board muss abkippen');
   console.log('Einschlag ok: Auftreffen', s0.toFixed(1), '° -> im Board', im.steck.toFixed(1), '°, Tiefe', im.e.toFixed(1), 'mm');
 }
+// 6. Kalibrierung aus 6 Zeitlupenvideos des Nutzers (Nov. 2026): mit Flight-Faktor 0,38 und dem mittleren gemessenen Wurf
+//    (8,8 m/s, Anstellwinkel 16°, Nickrate −56 °/s, 25-g-Dart) muss der Dart mit dem Flight deutlich oben stecken (Foto: 24–29°),
+//    ohne Kalibrierung (Faktor 1) dagegen viel flacher.
+{
+  const r0 = PH.fromMeasured({ mass: 25, cgTip: 50, tip: 26, bar: 50, dia: 7, shaft: 35, shape: 'n2' });
+  const steck = kfl => { const p = dart({ wt: r0.wt, cg: r0.cg, tip: 26, bar: 50, dia: 7, shaft: 35, grip: 50, v: 8.78, xb: 2.1, delta: 16.4 * D, wp: -56 * D, kfl: kfl });
+    p.ang = PH.solveAng(p, 0.0005); const r = PH.sim3(p, false); return PH.impact(p, r, PH.geom(p)).steck; };
+  const s38 = steck(0.38), s1 = steck(1);
+  assert(s38 > 18 && s38 < 32, 'kalibriert ' + s38);
+  assert(s1 < s38 - 10, 'unkalibriert ' + s1);
+  console.log('Kalibrierung ok: Steckwinkel mit Faktor 0,38', s38.toFixed(1), '°, mit Faktor 1', s1.toFixed(1), '°');
+}
 console.log('alle Tests ok');

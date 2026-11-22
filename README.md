@@ -10,7 +10,7 @@ Web-App, um Steel-Tip-Darts **vor dem Kauf** per Flugsimulation zu vergleichen. 
 
 Was die Tabelle im Modell zeigt: Das Trefferbild (R90) ändert sich durch das Setup kaum, es hängt am Wurf. Steckwinkel und Flugruhe lassen sich dagegen spürbar verschieben. Der Flight wirkt am stärksten, ist aber auch der am wenigsten abgesicherte Teil des Modells (Flight-Aerodynamik nur angenähert, siehe Modell).
 
-**Steckwinkel per Foto (Abschnitt 3):** Steckende Pfeile genau von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen, optional eine senkrechte Kante als Referenz gegen Schräglage des Handys. Die App zeigt den Winkel je Pfeil sowie Mittelwert ± Streuung und schätzt daraus die Wurfgeschwindigkeit: Sie sucht die Geschwindigkeit, bei der der aktive Dart mit den übrigen eingestellten Wurfwerten genau so im Board steckt. Im Modell verschieben andere Annahmen für Abwurfhöhe (±10 cm), Nickrate (−412 °/s) oder Abstand (−20 cm) das Ergebnis nur um 0,1–0,2 m/s. Beispiel: drei Pfeile mit 24–29° (Mittel 25,7°) ergeben etwa 5,3 m/s (8 m/s ergäbe nur ≈ 7°).
+**Steckwinkel per Foto (Abschnitt 3):** Steckende Pfeile genau von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen, optional eine senkrechte Kante als Referenz gegen Schräglage des Handys. Die App zeigt den Winkel je Pfeil sowie Mittelwert ± Streuung und schätzt daraus die Wurfgeschwindigkeit: Sie sucht die Geschwindigkeit, bei der der aktive Dart mit den übrigen eingestellten Wurfwerten genau so im Board steckt. Im Modell verschieben andere Annahmen für Abwurfhöhe (±10 cm), Nickrate (−412 °/s) oder Abstand (−20 cm) das Ergebnis nur um 0,1–0,2 m/s. **Vorsicht:** Das gilt nur, wenn Anstellwinkel, Nickrate und Flight-Wirkung stimmen. Pendelt der Dart, steckt er steiler, als der Bogen allein ergibt. Beispiel: Drei Pfeile mit 24–29° ergaben mit Standardwerten 5,3 m/s, die Zeitlupenvideos desselben Spielers zeigten 8,8 m/s (siehe „Kalibrierung mit Zeitlupenvideos“). Die Geschwindigkeit besser per Video messen.
 
 Mit einem Maßstab (oberer und unterer Rand eines Rings auf dem Board antippen, z. B. Triple-Ring außen = 214 mm; senkrecht ist die Board-Fläche im Foto unverzerrt) und je Pfeil der Barrel-Front misst die App auch die **Einstecktiefe** (sichtbare Spitzenlänge minus sichtbarer Rest, etwa ±2 mm genau). Daraus berechnet sie den **Eindringwiderstand deines Boards** (Bewegungsenergie in Achsrichtung beim Auftreffen / Tiefe) und übernimmt ihn ins Modell. Reihenfolge: erst Geschwindigkeit schätzen (oder per Video messen), dann den Widerstand.
 
@@ -102,6 +102,20 @@ Quellen der Maße: Händlerangaben von [a-zdarts.com](https://a-zdarts.com) (138
 
 **Grenzen:** Bei 30 Bildern/s bewegt sich der Dart je Bild um ca. 20 cm und ist verwischt, Nickrate und Anstellwinkel sind dann nicht messbar. Schräge Kamera, Weitwinkel-Verzeichnung und eine Referenzstrecke außerhalb der Wurfebene verfälschen Strecken und Winkel. Seitliche Abweichungen (Gieren) sieht die Seitenansicht nicht. Ein einzelner Wurf ist nicht repräsentativ, deshalb mehrere mitteln.
 
+## Kalibrierung mit Zeitlupenvideos (Nov. 2026)
+
+Sechs Zeitlupenvideos eines Spielers (iPhone, als 30-Bilder/s-Datei mit 1024 × 576 px exportiert, Kamera schräg von der Seite, Dart ≈ 30 px lang), ausgewertet außerhalb der App:
+
+- **Zeitbasis:** Die Datei läuft mit 30 Bildern/s. Aus der Krümmung der Flugbahn (Schwerkraft) ergibt sich eine Aufnahme mit 185–225 Bildern/s, also 240 Bilder/s Zeitlupe (120 Bilder/s hätte eine viermal stärkere Krümmung).
+- **Maßstab** längs der Flugbahn aus der Dartlänge im Bild (angenommen 150 mm, nicht gemessen; die Geschwindigkeit ist proportional dazu).
+- **Wurf** (Mittel ± Streuung, 6 Würfe; Winkel etwa 20–40 ms nach dem Loslassen): Geschwindigkeit 8,8 ± 0,3 m/s, Bahn 9,4 ± 1,4° nach oben, Anstellwinkel +16 ± 5°, Nickrate −56 ± 65 °/s. Flugzeit Loslassen bis Board ≈ 0,24 s.
+- **Dartwinkel im Flug:** von +18…+34° (Spitze oben) gleichmäßig auf −10…−20° (Spitze unten) kurz vor dem Board.
+- **Unverändertes Modell:** bildet diesen Verlauf nicht nach (Restfehler 3,6–6,2°, beste Nickrate unplausibel positiv) und sagt Spitze oben am Board voraus.
+- **Flight-Faktor** (`kfl`, wirksame Flight-Fläche) per Ausgleichsrechnung: 0,30–0,45 je Wurf, über alle Würfe am besten 0,35–0,4 (Restfehler 1,1°).
+- **Unabhängiger Test:** Mit Faktor 0,38 sagt das Modell für diese Würfe 14–30° Steckwinkel im Board voraus (Mittel ≈ 23°); ein Foto steckender Pfeile desselben Spielers zeigt 24–29°. Mit Faktor 1: −3 bis −12°.
+
+Unsicher: Achsenwinkel aus der Hauptachse der bewegten Pixel (±5°), Schwerpunkt und Längen des Darts geschätzt, schräge Kameraperspektive pauschal korrigiert. Der Faktor kann auch Fehler anderer Annahmen (Schwerpunkt, Flight-Größe, Abschattung) aufnehmen; er gilt zunächst nur für diesen Dart und Wurf. Zum Pendeltest von James & Potts passte Faktor 1.
+
 ## Modell
 
 3D-Starrkörper, explizite Integration (Δt 0,5 ms; Streuwürfe 1 ms) vom Abwurf, bis die Spitze die Board-Ebene erreicht.
@@ -141,7 +155,8 @@ James & Potts (2018) haben 225 Würfe von 19 Amateuren gefilmt: Median 6,0 m/s, 
 | Flight No.6 (Slim) | ca. 44 × 24 mm | Quellen uneinheitlich |
 | Griff-Nickimpuls | 0,25 rad/s (≈ 14 °/s) pro mm Abstand Griff–Schwerpunkt, Griff hinter Schwerpunkt → Spitze kippt nach unten | grob geschätzt; Griff 25 mm hinter dem Schwerpunkt ergibt ≈ −400 °/s, passt zur Größenordnung bei James & Potts |
 | Nickrate / Anstellwinkel beim Abwurf | Regler, Standard 0 | Amateur-Median: −412 °/s, +2,9° (James & Potts 2018) |
-| Eindringwiderstand | 23 N (Standard) | aus einem Nutzerfoto zurückgerechnet: Einstecktiefe ≈ 14 mm (± 3 mm zwischen 3 Pfeilen), 25-g-Dart, ≈ 5,3 m/s (aus dem Steckwinkel) → 20–28 N; vorher geschätzt 50 N. Pro Board per Foto kalibrierbar |
+| Eindringwiderstand | 60 N (Standard) | Einstecktiefe ≈ 14 mm (Nutzerfoto, ± 3 mm zwischen 3 Pfeilen), 25-g-Dart, 8,8 m/s (Zeitlupenvideos) → 53–81 N. Pro Board per Foto kalibrierbar (dafür muss die Geschwindigkeit stimmen) |
+| Flight-Wirkung | Regler, Standard 1 | Kalibrierfaktor auf die wirksame Flight-Fläche; aus 6 Videos eines Spielers 0,35–0,4 |
 | Board-Haltemoment | Q = 1000 N/m² (bei 10 mm Tiefe 0,1 N·m, etwa 8× das Schwerkraftmoment eines 22-g-Darts) | grob abgeschätzt aus der Eindringkraft; unter etwa 400 N/m² kippen Darts mit ~8 mm Tiefe merklich nach |
 | Massen Spitze/Schaft/Flight | 1,5 g je 25 mm / 0,02 g je mm / 0,75 g (No.2), 0,55 g (No.6) | geschätzt; bei „Mein Dart“ steckt der Fehler im zurückgerechneten Barrel, Gesamtmasse und Schwerpunkt stimmen trotzdem |
 | Wurfstreuung „Standard“ | 1 σ: 0,12 m/s, 0,36°, 1,2°, 52 °/s, 3 mm | grobe Annahme, nicht gemessen |
