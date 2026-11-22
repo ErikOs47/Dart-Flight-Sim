@@ -107,12 +107,13 @@ Quellen der Maße: Händlerangaben von [a-zdarts.com](https://a-zdarts.com) (138
 Sechs Zeitlupenvideos eines Spielers (iPhone, als 30-Bilder/s-Datei mit 1024 × 576 px exportiert, Kamera schräg von der Seite, Dart ≈ 30 px lang), ausgewertet außerhalb der App:
 
 - **Maßstab** längs der Flugbahn aus einem 1 m langen Zollstock auf dem Tisch: 238 bzw. 252 px/m (zwei Kamerastandorte). Gegenprobe Board: 451 mm senkrecht = 135 px, mal Verkürzung 0,9 → ≈ 270 px/m. (Ein erster Versuch mit der Dartlänge im Bild als Maßstab war falsch: Die dünne Spitze fehlt im Differenzbild, der Dart wirkt zu kurz, die Geschwindigkeit kam ≈ 40 % zu hoch heraus.)
-- **Zeitbasis:** Die Datei läuft mit 30 Bildern/s. Aus der Krümmung der Flugbahn (Schwerkraft) mit diesem Maßstab ergeben sich 219–260 Bilder/s (Mittel ≈ 247) → Aufnahme mit 240 Bildern/s.
-- **Wurf** (Mittel ± Streuung, 6 Würfe; Winkel etwa 20–40 ms nach dem Loslassen): Geschwindigkeit 6,35 ± 0,13 m/s, Bahn 11,5 ± 1,4° nach oben, Anstellwinkel +13,9 ± 4,5°, Nickrate −72 ± 99 °/s.
+- **Zeitbasis:** Die Datei läuft mit 30 Bildern/s. Aus der Krümmung der Flugbahn (Schwerkraft) mit diesem Maßstab ergeben sich 219–260 Bilder/s (Mittel ≈ 247) → Aufnahme mit 240 Bildern/s. Der Zollstock lag einige Zentimeter hinter der Flugbahn (weiter von der Kamera); damit die Schwerkraft genau 240 Bilder/s ergibt, muss der Maßstab an der Flugbahn ≈ 6 % größer sein. Geschwindigkeit daher eher 6,0–6,3 m/s als 6,35 m/s.
+- **Geometrie:** Spieler an der Oche (2,37 m), Körpermitte im Video ≈ 2,55 m vor dem Board; der Dart wird ≈ 1,4–1,5 m vor dem Board losgelassen (gestreckter Arm, Oberkörper nach vorn).
+- **Wurf** (Mittel ± Streuung, 6 Würfe; Winkel etwa 20–40 ms nach dem Loslassen): Geschwindigkeit 6,35 ± 0,13 m/s mit Zollstock-Maßstab (≈ 6,0–6,3 m/s, siehe Zeitbasis), Bahn 11,5 ± 1,4° nach oben, Anstellwinkel +13,9 ± 4,5°, Nickrate −72 ± 99 °/s.
 - **Dartwinkel im Flug:** von etwa +18…+34° (Spitze oben) gleichmäßig auf −10…−20° (Spitze unten) kurz vor dem Board.
 - **Flight-Faktor** (`kfl`, wirksame Flight-Fläche) per Ausgleichsrechnung gegen den Dartwinkel-Verlauf: je Wurf 0,5–1,15, über alle Würfe am besten 0,8–0,85 (Abweichung 1,39°); mit 1 kaum schlechter (1,51°). Das Modell passt also im Rahmen der Messgenauigkeit.
 - **Test gegen das Foto:** Mit den gemessenen Wurfwerten sagt das Modell 13–30° Steckwinkel im Board voraus (Mittel ≈ 20°); das Foto steckender Pfeile desselben Spielers zeigt 24–29°. Tendenziell etwas zu flach.
-- **Eindringwiderstand:** Tiefe ≈ 14 mm (Foto) bei 25 g und 6,3 m/s → 28–43 N, Standard jetzt 35 N.
+- **Eindringwiderstand:** Tiefe ≈ 14 mm (Foto) bei 25 g und 6,0–6,3 m/s → 26–43 N, Standard jetzt 35 N.
 
 Unsicher: Achsenwinkel aus der Hauptachse der bewegten Pixel (±5°), Zollstock nicht exakt in der Tiefe der Flugbahn, Schwerpunkt und Längen des Darts geschätzt, schräge Kameraperspektive pauschal korrigiert.
 
