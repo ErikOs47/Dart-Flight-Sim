@@ -68,4 +68,33 @@ function dart(over) {
   const soft = PH.impact(p, r, g, 10); assert(!soft.held && soft.steck < s0, 'weiches Board muss abkippen');
   console.log('Einschlag ok: Auftreffen', s0.toFixed(1), '° -> im Board', im.steck.toFixed(1), '°, Tiefe', im.e.toFixed(1), 'mm');
 }
+// Checkout-Rechner: Wege rechnen richtig, Bogey-Zahlen, Standard-Tabelle gültig
+{
+  const CO = require('../checkout.js');
+  assert.deepStrictEqual(CO.bogeys(), [159, 162, 163, 165, 166, 168, 169], 'Bogey-Zahlen');
+  const val = id => CO.seg(id).v;
+  let n = 0;
+  for (let s = 2; s <= 170; s++) for (let k = 1; k <= 3; k++) {
+    const rs = CO.routes(s, k);
+    rs.forEach(r => {
+      assert(r.n <= k, 'zu viele Darts ' + s);
+      assert.strictEqual(r.darts.reduce((a, id) => a + val(id), 0), s, 'Summe falsch ' + s + ' ' + r.darts);
+      assert(CO.seg(r.finish).dbl, 'kein Doppel am Ende ' + s);
+      assert(r.p > 0 && r.p <= 1, 'Chance ' + r.p);
+    });
+    n += rs.length;
+    const st = CO.standard(s);
+    if (st) {
+      assert.strictEqual(st.reduce((a, id) => a + val(id), 0), s, 'Standard-Weg falsch ' + s);
+      assert(CO.seg(st[st.length - 1]).dbl, 'Standard ohne Doppel ' + s);
+      if (k === 3) assert(rs[0].std, 'Standard nicht vorn ' + s);
+    }
+  }
+  assert.deepStrictEqual(CO.routes(170, 3).map(r => r.darts.join(' ')), ['T20 T20 Bull']);
+  assert.strictEqual(CO.routes(40, 1)[0].darts.join(' '), 'D20');
+  assert.strictEqual(CO.routes(99, 1).length, 0);
+  const a = CO.routes(32, 1, 'mid')[0].p, b = CO.routes(32, 1, 'pro')[0].p;
+  assert(b > a, 'Profi trifft öfter');
+  console.log('Checkout ok:', n, 'Wege (alle Reste, 1–3 Darts), 32 mit einem Dart', (a * 100).toFixed(0), '% (Modell)');
+}
 console.log('alle Tests ok');

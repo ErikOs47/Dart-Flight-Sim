@@ -1,10 +1,12 @@
-# CLAUDE.md – Dart-Labor
+# CLAUDE.md – Dart-App (Wurfanalyse „Dart-Labor“ + Checkout)
 
 Übergabe-Dokument für KI-Agenten (Claude Code u. a.) und Entwickler. Für Nutzer ist `README.md` die Doku; dieses Dokument beschreibt, wie der Code aufgebaut ist, was wackelig ist und was als Nächstes ansteht.
 
 ## Zweck
 
 Web-App, mit der ein Spieler **vor dem Kauf** Steel-Tip-Darts und Setups (Spitze, Schaft, Flight, Barrel) vergleicht: Flugbahn, Flugruhe, Steckwinkel, Treffhöhe, Trefferbild. Ausgangspunkt ist **sein eigener Wurf** (per Video gemessen) und **sein eigener Dart** (gemessenes Gewicht und Schwerpunkt). Der Nutzer besitzt nur seine eigenen Pfeile; alle anderen Darts kommen aus der Datenbank und werden simuliert.
+
+Seit Dez. 2026 ist daraus eine **Dart-App mit Bereichen** geworden (Tabs, `nav.js`): Checkout-Rechner, Darts vergleichen, Wurf messen, Setup-Tipps. Nutzerwunsch: einfache Sprache, übersichtlich, Expertendetails einklappbar, mobil zuerst.
 
 Ergebnisse sind für den **relativen Vergleich** gedacht, nicht als genaue Vorhersage. Das muss in UI-Texten und Antworten ehrlich bleiben.
 
@@ -24,7 +26,7 @@ node test/run.js                 # Rechentests ohne Browser (Physik, Messung, R�
 
 - Kein Build, keine Abhängigkeiten, kein `package.json`.
 - Veröffentlicht über **GitHub Pages** aus `main` (Ordner `/`, `.nojekyll` vorhanden).
-- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `12`). Sonst zeigt v. a. Safari die alte Version.
+- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `13`). Sonst zeigt v. a. Safari die alte Version.
 - Browser-Tests: Chromium und Playwright sind in Cloud-Sessions vorinstalliert (`require('playwright')`, ggf. `NODE_PATH=$(npm root -g)`). Bisher liegen keine E2E-Tests im Repo (siehe To-dos); geprüft wurde mit Wegwerf-Skripten: Seite laden, Regler per `el.value=…; el.dispatchEvent(new Event('input'))` setzen, Texte/Screenshots prüfen, `pageerror`/Konsole auf Fehler prüfen, Desktop (1200 px) **und** Handy (390 px).
 
 ## Architektur
@@ -39,11 +41,16 @@ Reines HTML/CSS/JS. Skripte werden in dieser Reihenfolge geladen (`index.html`),
 | `video.js` | Oberfläche der Video-Messung | – (nutzt `DartMeasure`, `DartLab`) | ja |
 | `photo.js` | Steckwinkel per Foto messen, Geschwindigkeit schätzen | – (nutzt `DartLab`) | ja |
 | `advisor.js` | Setup-Berater (Wirkungstabelle, Zielsuche) | – (nutzt `DartLab`) | ja |
+| `checkout.js` | Checkout-Wege, Standard-Tabelle, Treffermodell | `window.DartCheckout` (bzw. `module.exports`) | nein, läuft in Node |
+| `checkout-ui.js` | Oberfläche Checkout | – | ja |
+| `nav.js` | Bereiche umschalten (`.page[data-page]`, `#hash`), löst `resize` und `dartapp:page` aus | – | ja |
 | `style.css` | Layout, Hell/Dunkel (CSS-Variablen `--ca`, `--cb` …) | | |
 | `data/brands.json`, `data/brands/<marke>.json` | Dart-Datenbank (357 Darts, 10 Marken) | | |
 | `test/run.js` | Rechentests (Node, `assert`) | | |
 
-### Seitenaufbau (Abschnitte in `index.html`)
+### Seitenaufbau (Bereiche in `index.html`)
+
+Vier `.page`-Container, immer nur einer sichtbar: `checkout`, `vergleich` (Darts wählen + Ergebnis/Regler), `messen` (Video, Foto), `tipps` (Berater, Kennwerte). Canvas in versteckten Bereichen haben Breite 0: `nav.js` feuert beim Umschalten `resize`, damit neu gezeichnet wird. Der Berater rechnet nur, wenn sein Bereich sichtbar ist (`shown()` in `advisor.js`). Ältere Abschnittsbeschreibung:
 
 1. **Darts wählen:** Plätze A/B; die Dart-Suche (Marken, Suchfeld, Liste) ist eingeklappt und öffnet sich beim Antippen von A oder B. Darunter „★ Mein Dart“ (gemessene Werte eintragen).
 2. **Eigenen Wurf per Video messen** (`video.js`).
@@ -72,6 +79,8 @@ Reines HTML/CSS/JS. Skripte werden in dieser Reihenfolge geladen (`index.html`),
 | `dartlabor.custom.v1` | eigene gespeicherte Darts (Marke „Eigene“) |
 | `dartlabor.mine.v1` | „Mein Dart“ (Gesamtmasse, Schwerpunkt ab Spitze, Längen, Flight) |
 | `dartlabor.throws.v1` | gemerkte Video-Würfe |
+| `dartapp.tab.v1` | zuletzt geöffneter Bereich |
+| `dartapp.checkout.v1` | Checkout: Rest, Darts in der Hand, Lieblingsdoppel, Treffsicherheit |
 | `dartlabor.photo.v1` | zuletzt per Foto gemessene Steckwinkel und Einstecktiefen (kein Bild) |
 
 Bei inkompatiblen Formatänderungen den Schlüssel hochzählen (`.v2`), nicht still alte Daten falsch lesen. Geladene Werte immer validieren (`isFinite`, erlaubte `shape`).
@@ -130,6 +139,11 @@ Nach Einfluss auf die Aussagekraft sortiert:
 7. **Gleicher Wurf** heißt gleiche Geschwindigkeit; dass man schwerere Darts in der Praxis etwas langsamer wirft, fehlt.
 8. Kleinteil-Massen (Spitze, Schaft, Flight) geschätzt; Drall fest; nur zwei Flight-Formen; nur Steel-Tip.
 
+## Checkout (`checkout.js`)
+
+- `routes(s, k, skill)`: alle Wege (≤ k Darts, letzter Dart Doppel/Bull), Standard-Weg (falls mit k Darts möglich) zuerst, Rest nach Modellchance; `planB`, `setupShot`, `standard`, `bogeys`.
+- Modellchance: Dynamische Programmierung `V[k][s]` über alle 62 Zielfelder mit einfachem Streumodell (`SKILL`, `outcomes`) – **Annahme**, nur zum Sortieren. Standard-Weg aus Tabelle (Quelle im Code/README).
+
 ## Offene To-dos
 
 Mit dem Nutzer abgesprochene Reihenfolge (Schritt 1–3 sind erledigt):
@@ -144,4 +158,5 @@ Mit dem Nutzer abgesprochene Reihenfolge (Schritt 1–3 sind erledigt):
 - [ ] Bauteil-Datenbank für Schäfte, Flights, Spitzen (Länge, Masse); weitere Flight-Formen (Kite, Pear, Vortex …).
 - [ ] Dartsmind: keine öffentliche API/kein dokumentierter Export gefunden (Stand Nov. 2026). Falls der Nutzer eine Exportdatei liefert → Import der Trefferpositionen als echtes Trefferbild (inkl. seitlicher Streuung).
 - [ ] Playwright-Smoke-Test ins Repo (`test/e2e.js`), inkl. synthetischem Wurfvideo.
+- [ ] Weitere Module (Vorschlag): Scorer 501 mit Checkout-Hinweis, Trainingsspiele, Doppel-Statistik.
 - [ ] Optional: Ablenkung durch bereits steckende Darts (Gruppieren), Soft-Tip.
