@@ -3,33 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dart-Labor</title>
-<meta name="description" content="Darts vor dem Kauf per Flugsimulation vergleichen.">
+<title>Dart-App</title>
+<meta name="description" content="Checkout-Wege finden, Darts vergleichen, eigenen Wurf messen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
+<header class="top"><h1><span class="logo" aria-hidden="true"></span>Dart-App</h1></header>
+<nav class="tabs" aria-label="Bereiche">
+<a href="#checkout" data-tab="checkout"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Checkout</span></a>
+<a href="#vergleich" data-tab="vergleich"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h11M14 9l4 3-4 3M18 12h3M3 8l2 4-2 4"/></svg><span>Darts vergleichen</span></a>
+<a href="#messen" data-tab="messen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Wurf messen</span></a>
+<a href="#tipps" data-tab="tipps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Setup-Tipps</span></a>
+</nav>
 <main>
-<header><h1>Dart-Labor</h1><p class="sub">Zwei Darts wählen, eigenen Wurf einstellen oder per Video und Foto messen, Flugverhalten und Steckwinkel live vergleichen.</p></header>
 
-<!-- 1. Darts wählen -->
+<!-- Checkout-Rechner -->
+<div class="page" id="p-checkout" data-page="checkout">
+<section aria-labelledby="h-co" class="co">
+<h2 id="h-co">Checkout-Rechner</h2>
+<p class="lead">Wie viel brauchst du noch?</p>
+<div class="coin">
+<button id="coM" aria-label="Eins weniger">−</button>
+<input id="coS" type="number" inputmode="numeric" min="2" max="501" step="1" value="81" aria-label="Rest">
+<button id="coP" aria-label="Eins mehr">+</button>
+</div>
+<div class="chips" id="coQ" aria-label="Schnellwahl"></div>
+<div class="corow"><span>Darts in der Hand</span><div class="pill" id="coK" role="group" aria-label="Darts in der Hand"><button data-k="3" aria-pressed="true">3</button><button data-k="2" aria-pressed="false">2</button><button data-k="1" aria-pressed="false">1</button></div></div>
+<div class="corow col"><span>Lieblingsdoppel</span><div class="chips" id="coD" role="group" aria-label="Lieblingsdoppel"></div></div>
+</section>
+<section aria-live="polite" id="coOut">
+<div id="coBest"></div>
+<div id="coAll"></div>
+</section>
+<section>
+<details class="more" id="coSet"><summary>Einstellungen und Erklärung</summary>
+<div class="corow"><span>Deine Treffsicherheit</span><div class="pill" id="coL" role="group" aria-label="Treffsicherheit"><button data-l="low" aria-pressed="false">Einsteiger</button><button data-l="mid" aria-pressed="true">Verein</button><button data-l="pro" aria-pressed="false">Profi</button></div></div>
+<p class="note"><b>Standard-Weg:</b> verbreitete Checkout-Tabelle (170–41 nach <a href="https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html" target="_blank" rel="noopener">G. Wessendorf, Uni Münster</a>, deckt sich weitgehend mit <a href="https://www.dartbase.com/outchart1.htm" target="_blank" rel="noopener">dartbase.com</a>). Unter 41: gerader Rest direkt aufs Doppel, ungerader Rest mit einem Single auf 32, 16, 8 …</p>
+<p class="note"><b>Chance:</b> Modellwert, keine Statistik. Angenommen wird, dass du Treble und Doppel je zu 15 % (Einsteiger), 30 % (Verein) oder 42–45 % (Profi) triffst; daneben landet der Dart im Single, bei den Nachbarzahlen oder außerhalb. Nach einem Fehlwurf wirfst du den besten Weg für den neuen Rest, und ein gerader Rest für die nächste Aufnahme zählt mit. So erklärt sich z. B. D16: Wer innen danebenwirft, hat 16 übrig, also D8. Unterschiede von 1–2 Prozentpunkten sind im Modell praktisch gleich gut.</p>
+<p class="note">Bull zählt als Doppel (50). Kein Checkout gibt es bei 159, 162, 163, 165, 166, 168, 169 und über 170.</p>
+</details>
+</section>
+</div>
+
+<!-- Darts vergleichen -->
+<div class="page" id="p-vergleich" data-page="vergleich" hidden>
 <section aria-labelledby="h-pick">
-<h2 id="h-pick">1 · Darts wählen</h2>
+<h2 id="h-pick">Deine zwei Darts</h2>
+<p class="lead">Wähle zwei Darts. Die App lässt beide mit deinem Wurf fliegen und zeigt, wie sie im Board stecken.</p>
 <div class="slots" role="group" aria-label="Aktiver Platz">
 <button id="sA" class="slot a" aria-pressed="true" aria-expanded="false" aria-controls="picker"><b>Dart A</b><span id="nA"></span></button>
 <button id="sB" class="slot b" aria-pressed="false" aria-expanded="false" aria-controls="picker"><b>Dart B</b><span id="nB"></span></button>
 </div>
-<p class="note" id="pkn">Auf Dart A oder B tippen, um einen anderen Dart auszuwählen.</p>
+<p class="note" id="pkn">Tippe auf A oder B, um einen anderen Dart zu wählen.</p>
 <div class="mine" id="mine">
-<div class="minehead"><span><b>★ Mein Dart</b> <span id="mnn"></span></span>
+<div class="minehead"><span><b>★ Mein eigener Dart</b> <span id="mnn"></span></span>
 <span class="minebtns"><button id="mlA" class="a">In A laden</button><button id="mlB" class="b">In B laden</button><button id="med" aria-expanded="false" aria-controls="mform">Eintragen</button></span></div>
 <div id="mform" hidden>
-<p class="note">Deine Pfeile so messen, wie du sie wirfst: komplett mit Spitze, Schaft und Flight. Aus Gesamtgewicht und Schwerpunkt rechnet die App Barrel-Gewicht und Gewichtsverteilung so zurück, dass das Modell genau deine Werte trifft.</p>
+<p class="note">Miss deinen Dart komplett, so wie du ihn wirfst (mit Spitze, Schaft, Flight). Mit Gewicht und Balancepunkt rechnet die App genauer als mit Händlerangaben.</p>
 <div class="mgrid">
 <label for="mN">Name</label><input id="mN" type="text" maxlength="60" placeholder="z. B. Meine 23 g">
 <label for="mM">Gesamtgewicht</label><span class="u"><input id="mM" type="number" min="10" max="60" step="0.01" inputmode="decimal"> g</span>
-<label for="mC">Schwerpunkt ab Spitze</label><span class="u"><input id="mC" type="number" min="20" max="160" step="0.5" inputmode="decimal"> mm</span>
+<label for="mC">Balancepunkt ab Spitze</label><span class="u"><input id="mC" type="number" min="20" max="160" step="0.5" inputmode="decimal"> mm</span>
 <label for="mT">Spitze (sichtbar)</label><span class="u"><input id="mT" type="number" min="15" max="40" step="0.5" inputmode="decimal"> mm</span>
 <label for="mB">Barrel-Länge</label><span class="u"><input id="mB" type="number" min="30" max="60" step="0.1" inputmode="decimal"> mm</span>
 <label for="mD">Barrel-Ø max.</label><span class="u"><input id="mD" type="number" min="5" max="9" step="0.05" inputmode="decimal"> mm</span>
@@ -56,11 +92,82 @@
 <p class="note hint" id="dbn"></p>
 </section>
 
-<!-- 2. Wurf per Video messen -->
+<!-- Ergebnis: Grafik + Regler nebeneinander -->
+<section aria-labelledby="h-lab" class="lab">
+<h2 id="h-lab">Ergebnis</h2>
+<div class="sum" id="sum" aria-live="polite"></div>
+<div class="labgrid">
+<div class="vizcol">
+<div class="viz" id="viz">
+<div class="legend"><span class="la" id="lgA"></span><span class="lb" id="lgB"></span></div>
+<canvas id="ed" aria-label="Endlage: steckender Dart im Board von der Seite"></canvas>
+<div class="plots">
+<canvas id="fl" aria-label="Flugbahn von der Seite"></canvas>
+<canvas id="bd" aria-label="Trefferbild am Board"></canvas>
+</div>
+<canvas id="aa" aria-label="Anstellwinkel über die Flugstrecke"></canvas>
+</div>
+<details class="more" id="kpd"><summary>Kennzahlen A/B</summary><div class="kpis" id="kpis"></div></details>
+</div>
+
+<div class="ctl">
+<div class="grp">
+<h3>Dein Wurf</h3>
+<div class="refrow"><span>Wurf zielt mit</span><div class="ab" id="rf" role="group" aria-label="Mit welchem Dart der Wurf auf den Bull eingestellt wird"><button data-r="0" class="a" aria-pressed="true">Dart A</button><button data-r="1" class="b" aria-pressed="false">Dart B</button></div></div>
+<p class="note" id="rfn"></p>
+<div class="row"><label for="v">Geschwindigkeit</label><input type="range" id="v" min="4.5" max="12" step="0.1" value="8"><output id="vo"></output></div>
+<details class="more" id="wmore"><summary>Mehr zum Wurf (Höhe, Abstand, Kippen, Streuung)</summary>
+<div class="row"><label for="h">Abwurfhöhe</label><input type="range" id="h" min="1.2" max="2" step="0.01" value="1.65"><output id="ho"></output></div>
+<div class="row"><label for="xb">Abstand Abwurf–Board</label><input type="range" id="xb" min="1.6" max="2.6" step="0.01" value="2.2"><output id="xbo"></output></div>
+<div class="row"><label for="wp">Nickrate beim Abwurf</label><input type="range" id="wp" min="-1500" max="1500" step="10" value="0"><output id="wpo"></output></div>
+<div class="row"><label for="dl">Anstellwinkel beim Abwurf</label><input type="range" id="dl" min="-20" max="20" step="0.5" value="0"><output id="dlo"></output></div>
+<p class="note">Nickrate: wie schnell die Spitze beim Loslassen nach unten (−) oder oben (+) kippt. Anstellwinkel: Spitze zeigt beim Loslassen höher (+) oder tiefer (−) als die Flugrichtung. Typische Amateurwerte: −412 °/s und +2,9° (James &amp; Potts 2018). Eigene Werte misst du unter „Wurf messen“.</p>
+<div class="refrow"><span>Wurfstreuung</span><div class="ab" id="sgm" role="group" aria-label="Welche Wurfstreuung"><button data-m="std" aria-pressed="true">Standard</button><button data-m="mine" aria-pressed="false">Mein Wurf</button></div></div>
+<p class="note" id="sgn"></p>
+<details class="more" id="sgd"><summary>Streuung ansehen und anpassen (1 σ)</summary>
+<div class="mgrid">
+<label for="sg_v">Geschwindigkeit</label><span class="u"><input id="sg_v" type="number" min="0" max="1" step="0.01" inputmode="decimal"> m/s</span>
+<label for="sg_ang">Abwurfwinkel</label><span class="u"><input id="sg_ang" type="number" min="0" max="5" step="0.05" inputmode="decimal"> °</span>
+<label for="sg_dl">Anstellwinkel</label><span class="u"><input id="sg_dl" type="number" min="0" max="10" step="0.1" inputmode="decimal"> °</span>
+<label for="sg_wp">Nickrate</label><span class="u"><input id="sg_wp" type="number" min="0" max="500" step="5" inputmode="decimal"> °/s</span>
+<label for="sg_h">Abwurfhöhe</label><span class="u"><input id="sg_h" type="number" min="0" max="50" step="0.5" inputmode="decimal"> mm</span>
+</div>
+<p class="note">Seitliche Streuung (links/rechts) sieht die Seitenkamera nicht, sie bleibt bei der Standardannahme. Werte ändern schaltet auf „Mein Wurf“.</p>
+</details>
+</details>
+</div>
+
+<div class="grp">
+<div class="grphead"><h3>Dart anpassen</h3>
+<div class="ab" role="group" aria-label="Welchen Dart einstellen"><button id="eA" class="a" aria-pressed="true">A</button><button id="eB" class="b" aria-pressed="false">B</button></div></div>
+<canvas id="dt" aria-label="Seitenansicht der Darts"></canvas>
+<div class="row"><label for="wt">Barrel-Gewicht</label><input type="range" id="wt" min="10" max="40" step="0.1" value="24"><output id="wto"></output></div>
+<div class="row"><label for="cg">Gewicht vorn/hinten</label><input type="range" id="cg" min="15" max="85" step="1" value="40"><output id="cgo"></output></div>
+<div class="row"><label for="sh">Schaftlänge</label><input type="range" id="sh" min="5" max="60" step="0.5" value="30"><output id="sho"></output></div>
+<div class="seg" id="seg"><button data-s="n2" aria-pressed="true">Flight No.2 (Standard)</button><button data-s="n6" aria-pressed="false">Flight No.6 (Slim)</button></div>
+<details class="more"><summary>Mehr Maße und Griff</summary>
+<div class="row"><label for="gr">Griff ab Barrelende</label><input type="range" id="gr" min="0" max="40" step="1" value="24"><output id="gro"></output></div>
+<p class="note" id="grn"></p>
+<div class="row"><label for="bar">Barrel-Länge</label><input type="range" id="bar" min="30" max="60" step="0.1" value="50.05"><output id="baro"></output></div>
+<div class="row"><label for="dia">Durchmesser max.</label><input type="range" id="dia" min="5" max="9" step="0.05" value="7.07"><output id="diao"></output></div>
+<div class="row"><label for="tip">Spitzenlänge</label><input type="range" id="tip" min="15" max="40" step="0.5" value="25"><output id="tipo"></output></div>
+</details>
+<div class="save"><input id="nm" type="text" placeholder="Als eigenen Dart speichern" maxlength="60"><button id="sv">Speichern</button></div>
+<p class="note" id="svn"></p>
+</div>
+</div>
+</div>
+</section>
+
+</div>
+
+<!-- Wurf messen -->
+<div class="page" id="p-messen" data-page="messen" hidden>
+<p class="lead pad">Miss deinen echten Wurf. Die Werte landen automatisch bei „Darts vergleichen“. Bild und Video bleiben auf deinem Gerät.</p>
 <section aria-labelledby="h-vid">
 <details id="vdet">
-<summary><h2 id="h-vid">2 · Eigenen Wurf per Video messen</h2></summary>
-<p class="note">Wurf von der Seite filmen, den Dart in einigen Bildern nach dem Loslassen markieren. Daraus berechnet die App Geschwindigkeit, Abwurfwinkel, Anstellwinkel, Nickrate und (mit Höhenpunkt) Abwurfhöhe und Abstand zum Board. Das Video bleibt auf deinem Gerät.</p>
+<summary><h2 id="h-vid">Wurf filmen</h2><span class="sdesc">Zeitlupe von der Seite → Geschwindigkeit, Abwurfwinkel, Kippen</span></summary>
+<p class="note">Wurf von der Seite filmen und den Dart in einigen Bildern nach dem Loslassen antippen. Die App rechnet daraus Geschwindigkeit, Abwurfwinkel und wie stark der Dart kippt.</p>
 <details class="more"><summary>So filmst du richtig</summary>
 <ul class="tips">
 <li><b>Genau von der Seite</b>, Kamera im rechten Winkel zur Wurflinie, auf Abwurfhöhe, Handy gerade halten (Stativ oder anlehnen). Schräge Sicht verfälscht Winkel und Strecken.</li>
@@ -144,8 +251,8 @@
 <!-- 3. Steckwinkel per Foto -->
 <section aria-labelledby="h-pho">
 <details id="pdet">
-<summary><h2 id="h-pho">3 · Steckwinkel per Foto messen</h2></summary>
-<p class="note">Steckende Pfeile von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen. Die App misst den Winkel im Board und kann daraus deine Wurfgeschwindigkeit abschätzen. Das Foto bleibt auf deinem Gerät.</p>
+<summary><h2 id="h-pho">Steckende Pfeile fotografieren</h2><span class="sdesc">Foto von der Seite → Steckwinkel, geschätzte Geschwindigkeit</span></summary>
+<p class="note">Steckende Pfeile von der Seite fotografieren und je Pfeil die Punkte antippen. Die App misst den Winkel im Board und schätzt daraus deine Wurfgeschwindigkeit.</p>
 <details class="more"><summary>So fotografierst du richtig</summary>
 <ul class="tips">
 <li><b>Genau von der Seite</b>, Kamera an der Wand entlang auf Höhe der Pfeile. Von der Board-Fläche soll man fast nichts sehen.</li>
@@ -193,81 +300,20 @@
 </details>
 </section>
 
-<!-- 4. Labor: Grafik + Regler nebeneinander -->
-<section aria-labelledby="h-lab" class="lab">
-<h2 id="h-lab">4 · Vergleichen und einstellen</h2>
-<div class="labgrid">
-<div class="vizcol">
-<div class="viz" id="viz">
-<div class="legend"><span class="la" id="lgA"></span><span class="lb" id="lgB"></span></div>
-<canvas id="ed" aria-label="Endlage: steckender Dart im Board von der Seite"></canvas>
-<div class="plots">
-<canvas id="fl" aria-label="Flugbahn von der Seite"></canvas>
-<canvas id="bd" aria-label="Trefferbild am Board"></canvas>
-</div>
-<canvas id="aa" aria-label="Anstellwinkel über die Flugstrecke"></canvas>
-</div>
-<div class="kpis" id="kpis"></div>
 </div>
 
-<div class="ctl">
-<div class="grp">
-<h3>Wurf (beide Darts)</h3>
-<div class="refrow"><span>Wurf zielt mit</span><div class="ab" id="rf" role="group" aria-label="Mit welchem Dart der Wurf auf den Bull eingestellt wird"><button data-r="0" class="a" aria-pressed="true">Dart A</button><button data-r="1" class="b" aria-pressed="false">Dart B</button></div></div>
-<p class="note" id="rfn"></p>
-<div class="row"><label for="v">Geschwindigkeit</label><input type="range" id="v" min="4.5" max="12" step="0.1" value="8"><output id="vo"></output></div>
-<div class="row"><label for="h">Abwurfhöhe</label><input type="range" id="h" min="1.2" max="2" step="0.01" value="1.65"><output id="ho"></output></div>
-<div class="row"><label for="xb">Abstand Abwurf–Board</label><input type="range" id="xb" min="1.6" max="2.6" step="0.01" value="2.2"><output id="xbo"></output></div>
-<div class="row"><label for="wp">Nickrate beim Abwurf</label><input type="range" id="wp" min="-1500" max="1500" step="10" value="0"><output id="wpo"></output></div>
-<div class="row"><label for="dl">Anstellwinkel beim Abwurf</label><input type="range" id="dl" min="-20" max="20" step="0.5" value="0"><output id="dlo"></output></div>
-<p class="note">Nickrate: wie schnell die Spitze beim Loslassen kippt (minus = Spitze nach unten), z. B. aus dem Handgelenk. Anstellwinkel: Spitze zeigt beim Loslassen höher (+) oder tiefer (−) als die Flugrichtung. Messwerte von Amateuren (Median): −412 °/s und +2,9° (James &amp; Potts 2018). Eigene Werte: Abschnitt 2 „Wurf per Video messen“.</p>
-<div class="refrow"><span>Wurfstreuung</span><div class="ab" id="sgm" role="group" aria-label="Welche Wurfstreuung"><button data-m="std" aria-pressed="true">Standard</button><button data-m="mine" aria-pressed="false">Mein Wurf</button></div></div>
-<p class="note" id="sgn"></p>
-<details class="more" id="sgd"><summary>Streuung ansehen und anpassen (1 σ)</summary>
-<div class="mgrid">
-<label for="sg_v">Geschwindigkeit</label><span class="u"><input id="sg_v" type="number" min="0" max="1" step="0.01" inputmode="decimal"> m/s</span>
-<label for="sg_ang">Abwurfwinkel</label><span class="u"><input id="sg_ang" type="number" min="0" max="5" step="0.05" inputmode="decimal"> °</span>
-<label for="sg_dl">Anstellwinkel</label><span class="u"><input id="sg_dl" type="number" min="0" max="10" step="0.1" inputmode="decimal"> °</span>
-<label for="sg_wp">Nickrate</label><span class="u"><input id="sg_wp" type="number" min="0" max="500" step="5" inputmode="decimal"> °/s</span>
-<label for="sg_h">Abwurfhöhe</label><span class="u"><input id="sg_h" type="number" min="0" max="50" step="0.5" inputmode="decimal"> mm</span>
-</div>
-<p class="note">Seitliche Streuung (links/rechts) sieht die Seitenkamera nicht, sie bleibt bei der Standardannahme. Werte ändern schaltet auf „Mein Wurf“.</p>
-</details>
-</div>
-
-<div class="grp">
-<div class="grphead"><h3>Dart einstellen</h3>
-<div class="ab" role="group" aria-label="Welchen Dart einstellen"><button id="eA" class="a" aria-pressed="true">A</button><button id="eB" class="b" aria-pressed="false">B</button></div></div>
-<canvas id="dt" aria-label="Seitenansicht der Darts"></canvas>
-<div class="row"><label for="wt">Barrel-Gewicht</label><input type="range" id="wt" min="10" max="40" step="0.1" value="24"><output id="wto"></output></div>
-<div class="row"><label for="cg">Schwerpunkt</label><input type="range" id="cg" min="15" max="85" step="1" value="40"><output id="cgo"></output></div>
-<div class="row"><label for="gr">Griff ab Barrelende</label><input type="range" id="gr" min="0" max="40" step="1" value="24"><output id="gro"></output></div>
-<p class="note" id="grn"></p>
-<div class="row"><label for="sh">Schaftlänge</label><input type="range" id="sh" min="5" max="60" step="0.5" value="30"><output id="sho"></output></div>
-<div class="seg" id="seg"><button data-s="n2" aria-pressed="true">Flight No.2 (Standard)</button><button data-s="n6" aria-pressed="false">Flight No.6 (Slim)</button></div>
-<details class="more"><summary>Mehr Maße</summary>
-<div class="row"><label for="bar">Barrel-Länge</label><input type="range" id="bar" min="30" max="60" step="0.1" value="50.05"><output id="baro"></output></div>
-<div class="row"><label for="dia">Durchmesser max.</label><input type="range" id="dia" min="5" max="9" step="0.05" value="7.07"><output id="diao"></output></div>
-<div class="row"><label for="tip">Spitzenlänge</label><input type="range" id="tip" min="15" max="40" step="0.5" value="25"><output id="tipo"></output></div>
-</details>
-<div class="save"><input id="nm" type="text" placeholder="Als eigenen Dart speichern" maxlength="60"><button id="sv">Speichern</button></div>
-<p class="note" id="svn"></p>
-</div>
-</div>
-</div>
-</section>
-
-<!-- 4. Setup-Berater -->
+<!-- Setup-Tipps -->
+<div class="page" id="p-tipps" data-page="tipps" hidden>
 <section aria-labelledby="h-adv">
-<details id="adv">
-<summary><h2 id="h-adv">5 · Setup-Berater</h2></summary>
-<p class="note">Was ändert sich, wenn du an deinem Setup etwas tauschst? Alle Varianten fliegen mit genau deinem eingestellten Wurf (Abschnitt 4); der Abwurfwinkel ist so gewählt, dass das Ausgangs-Setup den Bull trifft.</p>
+<details id="adv" open>
+<summary><h2 id="h-adv">Was bringt eine Änderung?</h2></summary>
+<p class="note">Was passiert, wenn du Schaft, Spitze, Flight oder Barrel tauschst? Alle Varianten fliegen mit deinem Wurf aus „Darts vergleichen“.</p>
 <div class="refrow"><span>Ausgangs-Setup</span><div class="ab" id="avb" role="group" aria-label="Ausgangs-Setup"><button data-i="0" class="a" aria-pressed="true">Dart A</button><button data-i="1" class="b" aria-pressed="false">Dart B</button></div></div>
 <p class="note" id="avn"></p>
 <h3>Wirkung einzelner Änderungen</h3>
 <div class="scx"><div class="tbl t7" id="avt"></div></div>
-<p class="note">Werte der Varianten als Änderung gegenüber dem Ausgangs-Setup. Fett = günstiger: flacherer Anstellwinkel, kleineres R90, Treffhöhe näher am Bull, tiefer im Board. Beim Steckwinkel gibt es kein besser oder schlechter, das hängt von deinem Ziel ab. Steckwinkel = Winkel beim Auftreffen (das Nachkippen im Board ist noch nicht im Modell). Griff-Änderungen beruhen auf einer groben Annahme.</p>
-<h3>Zielsuche</h3>
+<p class="note">Werte der Varianten als Änderung gegenüber dem Ausgangs-Setup. Fett = günstiger: flacherer Anstellwinkel, kleineres R90, Treffhöhe näher am Bull, tiefer im Board. Beim Steckwinkel gibt es kein besser oder schlechter, das hängt von deinem Ziel ab. Griff-Änderungen beruhen auf einer groben Annahme.</p>
+<h3>Passendes Setup suchen</h3>
 <div class="mgrid">
 <label for="avg">Ziel</label><select id="avg"><option value="steck">Steckwinkel auf Zielwert</option><option value="calm">Flug so ruhig wie möglich</option><option value="tight">Trefferbild so eng wie möglich</option></select>
 <label for="avs" id="avsl">Steckwinkel</label><span class="u" id="avsu"><input id="avs" type="number" min="-20" max="40" step="0.5" inputmode="decimal"> ° ± <input id="avtol" type="number" min="0.2" max="10" step="0.1" value="1" inputmode="decimal" style="width:64px"> °</span>
@@ -286,7 +332,7 @@
 <!-- 5. Details -->
 <section aria-labelledby="h-det">
 <details>
-<summary><h2 id="h-det">6 · Alle Kennwerte und Bewertung</h2></summary>
+<summary><h2 id="h-det">Alle Kennwerte (für Profis)</h2></summary>
 <div class="tbl">
 <div class="h">Kennwert</div><div class="h ca" id="tA">A</div><div class="h cb" id="tB">B</div>
 <div class="k">Gesamtlänge</div><div id="rLA"></div><div id="rLB"></div>
@@ -306,15 +352,19 @@
 </div>
 <p class="vd"><b class="ca" id="vtA">A:</b> <span id="vA"></span></p>
 <p class="vd"><b class="cb" id="vtB">B:</b> <span id="vB"></span></p>
-<p class="note">Der Abwurfwinkel wird so berechnet, dass die Spitze des Ziel-Darts (A oder B, siehe „Wurf zielt mit“) den Bull trifft; der andere Dart fliegt mit exakt demselben Wurf und trifft entsprechend höher oder tiefer. Die Wurfstreuung ist für beide Darts gleich (24 Würfe, feste Zufallsfolge). Schwerpunkt aus der Händlerangabe (vorn, mittig, hinten) geschätzt. Flight-Maße No.2 etwa 44 × 35 mm, No.6 etwa 44 × 24 mm, Eindringwiderstand 50 N, Griffwirkung nur grob. Gedacht zum Vergleichen, nicht als genaue Vorhersage. Dart-Daten: a-zdarts.com, dartshopper.com.</p>
+<p class="note">Der Abwurfwinkel wird so berechnet, dass die Spitze des Ziel-Darts (A oder B, siehe „Wurf zielt mit“) den Bull trifft; der andere Dart fliegt mit exakt demselben Wurf und trifft entsprechend höher oder tiefer. Die Wurfstreuung ist für beide Darts gleich (24 Würfe, feste Zufallsfolge). Schwerpunkt aus der Händlerangabe (vorn, mittig, hinten) geschätzt. Flight-Maße No.2 etwa 44 × 35 mm, No.6 etwa 44 × 24 mm, Eindringwiderstand 23 N (aus Foto), Griffwirkung nur grob. Gedacht zum Vergleichen, nicht als genaue Vorhersage. Dart-Daten: a-zdarts.com, dartshopper.com.</p>
 </details>
 </section>
+</div>
 </main>
-<script src="physics.js?v=12"></script>
-<script src="measure.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="video.js?v=12"></script>
-<script src="photo.js?v=12"></script>
-<script src="advisor.js?v=12"></script>
+<script src="physics.js?v=13"></script>
+<script src="checkout.js?v=13"></script>
+<script src="measure.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="video.js?v=13"></script>
+<script src="photo.js?v=13"></script>
+<script src="advisor.js?v=13"></script>
+<script src="checkout-ui.js?v=13"></script>
+<script src="nav.js?v=13"></script>
 </body>
 </html>

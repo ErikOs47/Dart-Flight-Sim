@@ -165,7 +165,7 @@ $('pest').addEventListener('click', () => {
   const a = values().angles; if (!a.length) return;
   const st = stats(a), x = activeSetup(), d = x.d, s = x.s;
   const r = LAB.speedForSteck(s, st.m);
-  if (!r) { $('pestn').textContent = 'Mit Dart ' + d.slot + ' und den eingestellten Wurfwerten (Höhe, Abstand, Nickrate, Anstellwinkel) ist ' + fmt(st.m, 1) + '° zwischen 4 und 12 m/s nicht erreichbar. Wurfwerte in Abschnitt 4 prüfen.'; return; }
+  if (!r) { $('pestn').textContent = 'Mit Dart ' + d.slot + ' und den eingestellten Wurfwerten (Höhe, Abstand, Nickrate, Anstellwinkel) ist ' + fmt(st.m, 1) + '° zwischen 4 und 12 m/s nicht erreichbar. Wurfwerte unter „Darts vergleichen“ prüfen.'; return; }
   const lo = st.sd ? LAB.speedForSteck(s, st.m + st.sd) : null, hi = st.sd ? LAB.speedForSteck(s, st.m - st.sd) : null;
   const vset = LAB.setThrowValue('v', r.v);
   $('pestn').textContent = 'Geschätzt: ' + fmt(r.v, 2) + ' m/s' + (lo && hi ? ' (Bandbreite ' + fmt(lo.v, 2) + '–' + fmt(hi.v, 2) + ' m/s)' : '') +

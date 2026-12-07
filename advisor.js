@@ -7,6 +7,8 @@ const fmt = (x, d) => x.toLocaleString('de-DE', { minimumFractionDigits: d || 0,
 const sgn = (x, d) => (Math.abs(x) < 0.5 * Math.pow(10, -(d || 0)) ? '±' : x > 0 ? '+' : '−') + fmt(Math.abs(x), d);
 const FL = { n2: 'No.2 (Standard)', n6: 'No.6 (Slim)' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// Nur rechnen, wenn der Berater offen und sein Bereich sichtbar ist
+const shown = () => $('adv').open && !$('adv').closest('[hidden]');
 let base = 0, rows = [], found = [], timer = null, searching = false;
 
 /* ---------- Varianten ---------- */
@@ -60,7 +62,7 @@ function renderTable() {
   $('avt').innerHTML = h;
 }
 function compute() {
-  if ($('adv').open === false) return;
+  if (!shown()) return;
   lastKey = key();
   const b = LAB.setup(base), ang = LAB.aimAngle(b);
   rows = [{ name: 'Ausgang', s: b, m: LAB.metrics(b, ang, true) }];
@@ -77,7 +79,7 @@ function compute() {
 // Nur neu rechnen, wenn sich Ausgangs-Setup, Wurf oder Streuung geändert haben (nicht beim Laden eines Vorschlags in den anderen Platz)
 let lastKey = '';
 function key() { return JSON.stringify([base, LAB.setup(base), ['v', 'h', 'xb', 'wp', 'dl'].map(id => $(id).value), LAB.sigName(), ['v', 'ang', 'dl', 'wp', 'h'].map(k => $('sg_' + k).value)]); }
-function schedule() { clearTimeout(timer); timer = setTimeout(() => { if (!searching && $('adv').open && key() !== lastKey) compute(); }, 350); }
+function schedule() { clearTimeout(timer); timer = setTimeout(() => { if (!searching && shown() && key() !== lastKey) compute(); }, 350); }
 
 /* ---------- Zielsuche ---------- */
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -160,6 +162,7 @@ $('avb').addEventListener('click', e => {
 });
 $('avg').addEventListener('change', () => { const on = $('avg').value === 'steck'; $('avsl').hidden = $('avsu').hidden = !on; });
 $('avgo').addEventListener('click', search);
-$('adv').addEventListener('toggle', () => { if ($('adv').open) compute(); });
+$('adv').addEventListener('toggle', () => { if (shown()) compute(); });
+document.addEventListener('dartapp:page', () => { if (shown() && key() !== lastKey) compute(); });
 LAB.onChange(schedule);
 })();

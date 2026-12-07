@@ -1,16 +1,33 @@
-# Dart-Labor
+# Dart-App
 
-Web-App, um Steel-Tip-Darts **vor dem Kauf** per Flugsimulation zu vergleichen. Zwei Darts (A/B) nach Marke und Modell wählen (die Dart-Suche öffnet sich erst beim Antippen von Dart A oder B und schließt sich nach der Auswahl), dann Regler schieben: Flugbahn, Trefferbild und Kennwerte (Streuung, Flugruhe, Steckwinkel, Eindringtiefe) aktualisieren sich live direkt daneben. Die App wirft beide Darts mit **demselben Wurf**: Der Abwurfwinkel wird so eingestellt, dass der Ziel-Dart (wählbar A oder B) den Bull trifft; der andere Dart trifft entsprechend höher oder tiefer (Anzeige „Treffhöhe“ in der Endlage, vergrößert in mm). Die Endlage zeigt beide Darts maßstabsgetreu von der Seite im Board, mit Spitzenbahn, Steckwinkel und Eindringtiefe; der gerade eingestellte Dart ist hervorgehoben, der andere als Ghost.
+Web-App rund ums Steel-Dart mit vier Bereichen (unten auf dem Handy, oben am Rechner; der Bereich steht in der Adresse, z. B. `#checkout`):
 
-**Mein Dart:** Die eigenen Pfeile mit gemessenem Gesamtgewicht und Schwerpunkt eintragen (Abschnitt 1). Die App rechnet daraus Barrel-Gewicht und Gewichtsverteilung so zurück, dass das Modell genau diese Werte trifft (Spitze 1,5 g je 25 mm, Schaft 0,02 g/mm und Flight mit den Modellmassen). Der Dart lässt sich in A oder B laden; Änderungen an Spitze, Schaft oder Flight markieren ihn als „angepasst“. So vergleicht man den eigenen Dart mit anderen Darts oder mit einem geänderten Setup.
+| Bereich | Was er kann |
+|---|---|
+| **Checkout** | Alle Checkout-Wege für einen Rest von 2–170 (Double-Out, Bull zählt als Doppel), mit 1–3 Darts in der Hand. Lieblingsdoppel wählen (z. B. D16, D20, Bull) → passender Weg zuerst. Standard-Weg aus einer verbreiteten Checkout-Tabelle, dazu alle weiteren Wege sortiert nach Chance im Modell, „Plan B“ falls der Treble nur das Single trifft, und bei Bogey-Zahlen ein Tipp zum Stellen. |
+| **Darts vergleichen** | Wurfanalyse: zwei Darts mit deinem Wurf fliegen lassen, Steckwinkel, Flugruhe und Treffhöhe vergleichen (Kurzfassung in Alltagssprache, Details einklappbar). |
+| **Wurf messen** | Wurf per Video, Steckwinkel per Foto. |
+| **Setup-Tipps** | Setup-Berater und alle Kennwerte. |
+
+## Checkout-Rechner
+
+- **Wege:** Alle Kombinationen aus Single, Doppel, Triple, 25 und Bull mit höchstens 3 Darts, letzter Dart ein Doppel oder Bull. Gleiche Felder in anderer Reihenfolge zählen als ein Weg (gezeigt wird die günstigere Reihenfolge). Kein Checkout: 159, 162, 163, 165, 166, 168, 169 und über 170.
+- **Standard-Weg:** 170–41 aus der Checkout-Tabelle von [G. Wessendorf, Uni Münster](https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html) (deckt sich weitgehend mit [dartbase.com](https://www.dartbase.com/outchart1.htm)); bei „6/10“-Alternativen die erste. Unter 41: gerader Rest direkt aufs Doppel, ungerader Rest mit einem Single auf 32, 16, 8, 4 oder 2.
+- **Chance (Modell, Annahme):** Treble/Doppel werden mit 15 % (Einsteiger), 30 % (Verein) oder 42–45 % (Profi) getroffen; daneben landet der Dart im Single derselben Zahl, bei den Nachbarzahlen oder (beim Doppel) außerhalb. Nach einem Fehlwurf spielt das Modell den besten Weg für den neuen Rest; bleibt nach drei Darts ein Rest, zählt dessen Chance in der nächsten Aufnahme zur Hälfte. Bull/25 als Vorbereitungsdart wird beim Sortieren um 6 % abgewertet (Konvention). Die Chancen sind Modellzahlen; Wege, die sich um 1–2 Prozentpunkte unterscheiden, sind praktisch gleich gut.
+
+# Wurfanalyse (Dart-Labor)
+
+Web-App-Teil, um Steel-Tip-Darts **vor dem Kauf** per Flugsimulation zu vergleichen. Zwei Darts (A/B) nach Marke und Modell wählen (die Dart-Suche öffnet sich erst beim Antippen von Dart A oder B und schließt sich nach der Auswahl), dann Regler schieben: Flugbahn, Trefferbild und Kennwerte (Streuung, Flugruhe, Steckwinkel, Eindringtiefe) aktualisieren sich live direkt daneben. Die App wirft beide Darts mit **demselben Wurf**: Der Abwurfwinkel wird so eingestellt, dass der Ziel-Dart (wählbar A oder B) den Bull trifft; der andere Dart trifft entsprechend höher oder tiefer (Anzeige „Treffhöhe“ in der Endlage, vergrößert in mm). Die Endlage zeigt beide Darts maßstabsgetreu von der Seite im Board, mit Spitzenbahn, Steckwinkel und Eindringtiefe; der gerade eingestellte Dart ist hervorgehoben, der andere als Ghost.
+
+**Mein Dart:** Die eigenen Pfeile mit gemessenem Gesamtgewicht und Schwerpunkt eintragen („Darts vergleichen“). Die App rechnet daraus Barrel-Gewicht und Gewichtsverteilung so zurück, dass das Modell genau diese Werte trifft (Spitze 1,5 g je 25 mm, Schaft 0,02 g/mm und Flight mit den Modellmassen). Der Dart lässt sich in A oder B laden; Änderungen an Spitze, Schaft oder Flight markieren ihn als „angepasst“. So vergleicht man den eigenen Dart mit anderen Darts oder mit einem geänderten Setup.
 
 **Mein Wurf:** Die Wurfstreuung (1 σ von Geschwindigkeit, Abwurfwinkel, Anstellwinkel, Nickrate, Abwurfhöhe) kommt entweder aus der Standardannahme, aus mindestens 3 gemerkten Video-Würfen („Als „Mein Wurf“ übernehmen“, Stichproben-Standardabweichung) oder wird von Hand eingetragen. Die seitliche Streuung sieht die Seitenkamera nicht, sie bleibt bei der Annahme. Die Werte werden als unabhängig behandelt; echte Korrelationen (z. B. langsamer und dafür höher geworfen) fehlen, das Trefferbild ist dadurch eher zu breit. Bei wenigen Würfen ist die gemessene Streuung selbst unsicher, und Messfehler der Video-Auswertung stecken mit drin.
 
-**Setup-Berater (Abschnitt 5):** Ausgangs-Setup (A oder B, z. B. „Mein Dart“) wählen. Die Wirkungstabelle zeigt für einzelne Änderungen (Schaft ±10 mm, Spitze ±4 mm, anderer Flight, Barrel ±2 g bei gleicher Form, Barrel-Schwerpunkt ±8 %, Griff ±5 mm) die Änderung von Steckwinkel, Treffhöhe, maximalem Anstellwinkel, R90 und Eindringtiefe. Alle Varianten fliegen mit demselben Wurf; der Abwurfwinkel ist so gewählt, dass das Ausgangs-Setup den Bull trifft. Die Zielsuche probiert Schaftlängen 15–55 mm, Spitze ±4 mm und beide Flights durch (optional zusätzlich alle Barrels der Datenbank mit deinen Teilen) und sortiert nach Ziel (Steckwinkel auf Zielwert, möglichst ruhiger Flug oder möglichst enges Trefferbild) und nach Zahl der nötigen Änderungen. Jede Zeile lässt sich mit „→ B“ in den anderen Platz laden und dort im Detail vergleichen.
+**Setup-Berater („Setup-Tipps“):** Ausgangs-Setup (A oder B, z. B. „Mein Dart“) wählen. Die Wirkungstabelle zeigt für einzelne Änderungen (Schaft ±10 mm, Spitze ±4 mm, anderer Flight, Barrel ±2 g bei gleicher Form, Barrel-Schwerpunkt ±8 %, Griff ±5 mm) die Änderung von Steckwinkel, Treffhöhe, maximalem Anstellwinkel, R90 und Eindringtiefe. Alle Varianten fliegen mit demselben Wurf; der Abwurfwinkel ist so gewählt, dass das Ausgangs-Setup den Bull trifft. Die Zielsuche probiert Schaftlängen 15–55 mm, Spitze ±4 mm und beide Flights durch (optional zusätzlich alle Barrels der Datenbank mit deinen Teilen) und sortiert nach Ziel (Steckwinkel auf Zielwert, möglichst ruhiger Flug oder möglichst enges Trefferbild) und nach Zahl der nötigen Änderungen. Jede Zeile lässt sich mit „→ B“ in den anderen Platz laden und dort im Detail vergleichen.
 
 Was die Tabelle im Modell zeigt: Das Trefferbild (R90) ändert sich durch das Setup kaum, es hängt am Wurf. Steckwinkel und Flugruhe lassen sich dagegen spürbar verschieben. Der Flight wirkt am stärksten, ist aber auch der am wenigsten abgesicherte Teil des Modells (Flight-Aerodynamik nur angenähert, siehe Modell).
 
-**Steckwinkel per Foto (Abschnitt 3):** Steckende Pfeile genau von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen, optional eine senkrechte Kante als Referenz gegen Schräglage des Handys. Die App zeigt den Winkel je Pfeil sowie Mittelwert ± Streuung und schätzt daraus die Wurfgeschwindigkeit: Sie sucht die Geschwindigkeit, bei der der aktive Dart mit den übrigen eingestellten Wurfwerten genau so im Board steckt. Im Modell verschieben andere Annahmen für Abwurfhöhe (±10 cm), Nickrate (−412 °/s) oder Abstand (−20 cm) das Ergebnis nur um 0,1–0,2 m/s. Beispiel: drei Pfeile mit 24–29° (Mittel 25,7°) ergeben etwa 5,3 m/s (8 m/s ergäbe nur ≈ 7°).
+**Steckwinkel per Foto („Wurf messen“):** Steckende Pfeile genau von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen, optional eine senkrechte Kante als Referenz gegen Schräglage des Handys. Die App zeigt den Winkel je Pfeil sowie Mittelwert ± Streuung und schätzt daraus die Wurfgeschwindigkeit: Sie sucht die Geschwindigkeit, bei der der aktive Dart mit den übrigen eingestellten Wurfwerten genau so im Board steckt. Im Modell verschieben andere Annahmen für Abwurfhöhe (±10 cm), Nickrate (−412 °/s) oder Abstand (−20 cm) das Ergebnis nur um 0,1–0,2 m/s. Beispiel: drei Pfeile mit 24–29° (Mittel 25,7°) ergeben etwa 5,3 m/s (8 m/s ergäbe nur ≈ 7°).
 
 Mit einem Maßstab (oberer und unterer Rand eines Rings auf dem Board antippen, z. B. Triple-Ring außen = 214 mm; senkrecht ist die Board-Fläche im Foto unverzerrt) und je Pfeil der Barrel-Front misst die App auch die **Einstecktiefe** (sichtbare Spitzenlänge minus sichtbarer Rest, etwa ±2 mm genau). Daraus berechnet sie den **Eindringwiderstand deines Boards** (Bewegungsenergie in Achsrichtung beim Auftreffen / Tiefe) und übernimmt ihn ins Modell. Reihenfolge: erst Geschwindigkeit schätzen (oder per Video messen), dann den Widerstand.
 
@@ -39,6 +56,9 @@ Online: In GitHub unter *Settings → Pages* „Deploy from a branch“, Branch 
 | `physics.js` | Physikmodell (ohne DOM, auch in Node lauffähig) |
 | `measure.js` | Wurfmessung: Auswertung der Marken, Bildverfolgung (ohne DOM) |
 | `app.js` | Vergleich, Zeichnungen, Dart-Auswahl, Regler |
+| `checkout.js` | Checkout-Rechner: Wege, Standard-Tabelle, Treffermodell (ohne DOM) |
+| `checkout-ui.js` | Oberfläche des Checkout-Rechners |
+| `nav.js` | Umschalten zwischen den Bereichen |
 | `video.js` | Oberfläche der Video-Messung |
 | `photo.js` | Steckwinkel per Foto messen, Wurfgeschwindigkeit schätzen |
 | `advisor.js` | Setup-Berater (Wirkungstabelle, Zielsuche) |
@@ -147,6 +167,7 @@ James & Potts (2018) haben 225 Würfe von 19 Amateuren gefilmt: Median 6,0 m/s, 
 | Wurfstreuung „Standard“ | 1 σ: 0,12 m/s, 0,36°, 1,2°, 52 °/s, 3 mm | grobe Annahme, nicht gemessen |
 | Schwerpunkt aus Balance | vorn 40 %, Mitte 50 %, hinten 58 % | Hersteller veröffentlichen keine Messwerte |
 | Referenz-Steckwinkel | ca. 8° | nicht gesichert |
+| Checkout-Treffermodell | Treble/Doppel 15/30/42–45 %, Bull 6/12/22 %; Fehlwurf: 80 % Single derselben Zahl beim Treble, 40 % Single/40 % außerhalb beim Doppel, Rest Nachbarzahlen; nächste Aufnahme zählt halb | grobe Annahme, nur zum Sortieren der Wege |
 
 Die Streuung (R90) hängt vor allem an der angenommenen Wurfstreuung, nicht am Dart. Die App ist zum **relativen Vergleich** gedacht, nicht als genaue Vorhersage.
 
@@ -155,9 +176,12 @@ Die Streuung (R90) hängt vor allem an der angenommenen Wurfstreuung, nicht am D
 - Dart-Maße: [a-zdarts.com](https://a-zdarts.com), [dartshopper.com](https://www.dartshopper.com)
 - Nickperiode/Flugstabilität: Windkanal-Messungen der TU Delft (Nickperiode ca. 0,3 s) als Plausibilitätscheck
 - Abwurfparameter und Flugschwingung: D. James, J. Potts, *Experimental validation of dynamic stability analysis applied to dart flight*, Sports Engineering 21 (2018) 347–358, [doi:10.1007/s12283-018-0279-9](https://link.springer.com/article/10.1007/s12283-018-0279-9)
+- Checkout-Tabelle: [G. Wessendorf, Uni Münster](https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html), [dartbase.com](https://www.dartbase.com/outchart1.htm)
 - Weitere Hintergrundinfos zu Flights, Schäften und Balance: gameandentertain, SKIPJACK, DartsNutz, Target Darts
 
 ## Ideen
+
+- Scorer (501/301 mit Checkout-Hinweis aus dem Rechner), Trainingsspiele (Around the Clock, Bob's 27, Checkout-Training 121), Statistik pro Doppel
 
 - Weitere Marken und Soft-Tip-Darts
 - Mehr Flight-Formen (Kite, Pear, Vortex …)

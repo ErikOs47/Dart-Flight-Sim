@@ -27,7 +27,7 @@ const SEED=[
 {id:'target-littler-g1-23',brand:'Target',model:'Target Luke Littler G1 Prodigy',name:'Target Luke Littler G1 Prodigy (23 g)',short:'Littler G1',bw:23,len:52,dia:6.5,shape:'Gerade',bal:'Mitte',cg:50,url:SRC+'target-luke-littler-g1-prodigy-swiss-point-steel-tip-darts-23gm'}
 ];
 // Bei jeder Änderung an App oder Daten erhöhen (auch ?v= in index.html), damit Browser keine alte Version aus dem Cache nehmen
-const DATA_V='12';
+const DATA_V='13';
 const LS_KEY='dartlabor.custom.v1',OWN='Eigene';
 let brands=[],darts=SEED.slice(),custom=loadCustom(),brandSel='';
 function loadCustom(){try{const r=JSON.parse(localStorage.getItem(LS_KEY)||'[]');return Array.isArray(r)?r:[]}catch(e){return[]}}
@@ -74,12 +74,23 @@ t.push(o.amax<5?'Flug ruhig (Anstellwinkel unter 5°).':o.amax<10?'Flug mäßig 
 if(o.depth<8)t.push('Eindringtiefe unter 8 mm: Flight kippt eher nach unten.');
 return t.join(' ');
 }
+/* Kurzfassung in Alltagssprache: was unterscheidet A und B? (Modellwerte) */
+function summary(A,B){
+const t=[];
+if(A.miss||B.miss)t.push('Mit dieser Geschwindigkeit erreicht '+(A.miss?'A':'B')+' den Bull nicht. Geschwindigkeit erhöhen.');
+if(!A.held||!B.held)t.push((!A.held&&!B.held?'Beide Darts':'Dart '+(!A.held?'A':'B'))+' hält im Modell nicht im Board (zu flach eingesteckt).');
+else{const d=A.steck-B.steck;t.push(Math.abs(d)<1?'Beide stecken etwa gleich (A '+fmt(A.steck)+'°, B '+fmt(B.steck)+'°).':
+(d>0?'<b class="ca">A</b>':'<b class="cb">B</b>')+' steckt '+fmt(Math.abs(d))+'° steiler im Board (A '+fmt(A.steck)+'°, B '+fmt(B.steck)+'°).')}
+{const d=A.amax-B.amax;t.push(Math.abs(d)<0.5?'Beide fliegen etwa gleich ruhig.':(d<0?'<b class="ca">A</b>':'<b class="cb">B</b>')+' fliegt ruhiger (schwankt weniger im Flug).')}
+{const o=ref?A:B,d=o.dy;if(!o.miss)t.push(Math.abs(d)<3?'Gleicher Wurf, fast gleiche Treffhöhe.':'Mit dem gleichen Wurf trifft '+(ref?'<b class="ca">A</b>':'<b class="cb">B</b>')+' '+fmt(Math.abs(d))+' mm '+(d>0?'höher':'tiefer')+' (du müsstest umzielen).')}
+return '<p><b>Kurz gesagt</b></p><ul>'+t.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="note">Modellrechnung zum Vergleichen, keine genaue Vorhersage.</p>';
+}
 function lbl(i){const s=setups[i];return(s.mine?'★ ':'')+s.name+(s.mod?' (angepasst)':'')}
 function cell(id,a,b){$(id+'A').textContent=a;$(id+'B').textContent=b}
 // Kompakte Kennwerte direkt unter der Grafik; 'lo' = kleiner ist besser
 const KPI=[
-['Streuung R90',o=>o.r90,v=>fmt(v)+' mm','lo'],
-['Max. Anstellwinkel',o=>o.amax,v=>fmt(v,1)+'°','lo'],
+['Trefferstreuung (R90)',o=>o.r90,v=>fmt(v)+' mm','lo'],
+['Flugunruhe (max. Anstellw.)',o=>o.amax,v=>fmt(v,1)+'°','lo'],
 ['Steckwinkel im Board',o=>o.held?o.steck:NaN,v=>isFinite(v)?fmt(v,1)+'°':'kippt ab',''],
 ['Flugzeit',o=>o.T*1000,v=>fmt(v)+' ms',''],
 ['Eindringtiefe',o=>o.depth,v=>fmt(v)+' mm','hi'],
@@ -106,6 +117,7 @@ KPI.forEach(k=>{const a=k[1](A),b=k[1](B);let ba='',bb='';
 if(k[3]&&Math.abs(a-b)>1e-6*Math.max(1,Math.abs(a))){const aw=k[3]==='lo'?a<b:a>b;ba=aw?' better':'';bb=aw?'':' better'}
 h+='<span class="k">'+k[0]+'</span><span class="va'+ba+'">'+k[2](a)+'</span><span class="vb'+bb+'">'+k[2](b)+'</span>'});
 $('kpis').innerHTML=h;
+$('sum').innerHTML=summary(A,B);
 cell('rL',fmt(A.g.len)+' mm',fmt(B.g.len)+' mm');
 cell('rS',fmt(A.g.sCG)+' mm',fmt(B.g.sCG)+' mm');
 cell('rM',fmt(A.g.Mg,1)+' g',fmt(B.g.Mg,1)+' g');
@@ -500,7 +512,7 @@ $('sgm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.d
 const dg={v:2,ang:2,dl:1,wp:0,h:1};
 SIGK.forEach(k=>{const el=$('sg_'+k);if(document.activeElement!==el)el.value=+cur[k].toFixed(dg[k])});
 $('sgn').textContent=sigMode==='mine'?'Mein Wurf: Streuung '+(sigSrc||'eigene Werte')+'. Trefferbild und R90 zeigen damit deine Streuung.'
-:'Standard: grobe Annahme, nicht gemessen. Für deine echte Streuung mehrere Würfe per Video messen (Abschnitt 2) oder die Werte unten anpassen.';
+:'Standard: grobe Annahme, nicht gemessen. Für deine echte Streuung mehrere Würfe unter „Wurf messen“ filmen oder die Werte unten anpassen.';
 }
 $('sgm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 sigMode=b.dataset.m;if(sigMode==='mine'&&!sigMine){sigMine=sigStd();sigSrc='noch gleich der Standardannahme, bitte anpassen oder messen'}
