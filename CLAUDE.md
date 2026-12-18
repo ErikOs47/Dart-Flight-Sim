@@ -26,7 +26,7 @@ node test/run.js                 # Rechentests ohne Browser (Physik, Messung, R�
 
 - Kein Build, keine Abhängigkeiten, kein `package.json`.
 - Veröffentlicht über **GitHub Pages** aus `main` (Ordner `/`, `.nojekyll` vorhanden).
-- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `16`). Sonst zeigt v. a. Safari die alte Version.
+- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `17`). Sonst zeigt v. a. Safari die alte Version.
 - Browser-Tests: Chromium und Playwright sind in Cloud-Sessions vorinstalliert (`require('playwright')`, ggf. `NODE_PATH=$(npm root -g)`). Bisher liegen keine E2E-Tests im Repo (siehe To-dos); geprüft wurde mit Wegwerf-Skripten: Seite laden, Regler per `el.value=…; el.dispatchEvent(new Event('input'))` setzen, Texte/Screenshots prüfen, `pageerror`/Konsole auf Fehler prüfen, Desktop (1200 px) **und** Handy (390 px).
 
 ## Architektur
@@ -83,7 +83,7 @@ Vier `.page`-Container, immer nur einer sichtbar: `checkout`, `vergleich` (Darts
 | `dartlabor.throws.v1` | gemerkte Video-Würfe |
 | `dartapp.tab.v1` | zuletzt geöffneter Bereich |
 | `dartapp.checkout.v1` | Checkout: Rest, Darts in der Hand, Lieblingsdoppel, Treffsicherheit |
-| `dartapp.drill.v1` | Karteikarten: Zahlenbereich, Fach je Zahl (`box`), Anzahl Antworten (`seen`), letzte Karte |
+| `dartapp.drill.v1` | Karteikarten: Zahlenbereich, Fach je Zahl (`box`), Anzahl Antworten (`seen`), Fehlversuche (`miss`), Tagesprotokoll (`log`: `JJJJ-MM-TT` → `[Karten, gewusst]`, 120 Tage), letzte Karte |
 | `dartapp.comode.v1` | Checkout-Bereich: `calc` (Rechner) oder `drill` (Karteikarten) |
 | `dartlabor.photo.v1` | zuletzt per Foto gemessene Steckwinkel und Einstecktiefen (kein Bild) |
 
@@ -125,11 +125,23 @@ Plausibilitätscheck gegen James & Potts 2018 (Sports Engineering 21, 347–358,
 - Zwei Code-Stile existieren: `physics.js`/`app.js` sehr dicht (kurze Namen, wenig Leerzeichen), `measure.js`/`video.js`/`advisor.js` lesbar mit 2 Leerzeichen. Beim Ändern den Stil der jeweiligen Datei beibehalten; neue Dateien im lesbaren Stil.
 - Kommentare und UI-Texte auf **Deutsch**. Zahlen über `fmt(x, Nachkommastellen)` (de-DE) bzw. `sgn()` für Vorzeichen (± / + / −). Einheiten mit Leerzeichen („6,2 m/s“, „12 mm“), Grad ohne („7,2°“).
 - Annahmen im Code kommentieren und im README unter „Annahmen (unsicher)“ eintragen.
-- Canvas: `fit(canvas, höhe)` für devicePixelRatio; Farben aus `pal()` (Hell/Dunkel); A = `--ca` (blau, durchgezogen), B = `--cb` (pink, gestrichelt); aktiver Dart kräftig, der andere als Ghost.
+- Canvas: `fit(canvas, höhe)` für devicePixelRatio; Farben aus `pal()` (Hell/Dunkel, Werte aus dem Designsystem); A = `--ca` (Stahl, durchgezogen), B = `--cb` (Messing, gestrichelt); aktiver Dart kräftig, der andere als Ghost.
 - Layout muss bei 390 px Breite ohne horizontales Scrollen funktionieren (breite Tabellen in `.scx` scrollbar).
 - Neue Wurf-Regler: in `THROW` eintragen (Speichern/Laden) und in `build()` verwenden. Neue Setup-Felder: `fromDart`, `syncUI`, `labels`, `map`, Validierung in `loadState`.
 - Rechenintensives in `advisor.js` in Häppchen mit `await tick()` aufteilen, damit die Seite bedienbar bleibt.
 - Nach Änderungen: `node test/run.js`, Browser-Check Desktop + Handy, `DATA_V`/`?v=` erhöhen, README aktualisieren.
+
+## Designsystem „Sisal & Kreide“ (`style.css`, Dez. 2026)
+
+Nutzerwunsch: eigenständiges, hochwertiges Design statt KI-Template; keine generischen Dashboards, keine überall gleichen Cards, keine Verläufe, Glaseffekte oder violetten Farben, keine willkürlichen Rundungen und Schatten; mobil zuerst; Trainingsfortschritt nach dem Vorbild der Apple-Health-App.
+
+- **Farben (Tokens in `:root`, Dunkelmodus gespiegelt):** `--paper` Sisal-Beige (Grund), `--sheet` erhabene Flächen, `--sunk` vertiefte Flächen (Segment-Spur), `--ink` Board-Schwarz (Text und Hauptschaltflächen), `--muted`, `--line`/`--hair` (Haarlinien). Rot `--red` nur für Triple, Bull, Standard-Weg-Etikett, „nicht gewusst“; Grün `--green` nur für Doppel und „gewusst/sicher“; Bernstein `--amber` für „zum Üben“ und Hinweise. Dart A `--ca` Stahl, Dart B `--cb` Messing. Keine weiteren Akzentfarben einführen.
+- **Typografie:** Zahlen in `--f-num` (Barlow Condensed 600/700, Tabellenziffern), Überschriften `--f-head` (Barlow Semi Condensed 600), Text `--f-body` (Barlow). Seitentitel `.pt` 34/44 px, Abschnittsetikett `.sl` 12 px Versalien mit Sperrung (wie Health-Kategorien), Text 15 px.
+- **Radien:** nur `--r1` 6 px (Bedienelemente, Plaketten) und `--r2` 14 px (echte Objekte: Anzeigetafel, Ergebnisblatt, Karteikarte, Health-Kacheln, Reglergruppen). Rund nur Regler-Knopf und Punkte.
+- **Tiefe:** keine Deko-Schatten. Gliederung über Weißraum (`--s1`…`--s7`), Haarlinien, schwarze Oberlinie über Listen/Tabellen. Einzige Schatten: Karteikarte (physisches Objekt), Bull-Ring in der Plakette.
+- **Wiedererkennbare Elemente:** Anzeigetafel `.board` (Rest-Eingabe, dunkel), Feld-Plaketten `.f` (T rot, D grün, S Umriss, Bull rot mit Ring, 25 grüner Umriss), nummerierte Wegeliste `.routes`, Karteikarte `.drcard` (roter Kopfstrich, blaue Linien), Tab-Leiste mit rotem Strich über dem aktiven Bereich (Handy oben, Desktop unten).
+- **Muster je Bereich:** Checkout = Anzeigetafel + Ergebnisblatt + Liste; Karteikarten = Lernkarte + Health-Fortschritt (Kacheln mit Kategoriefarbe und Symbol, große Zahl mit kleiner Einheit, 7-Tage-Balken gestapelt gewusst/nicht gewusst mit Durchschnittslinie, Highlight-Satz, Wackelkandidaten); Vergleichen = Auswahl-Kacheln mit Farbkante, Kurzfassung als Satzliste, Regler als gruppierte Einstellungsliste; Messen = Einstiegszeilen mit Symbol und Pfeil; Tipps = Tabelle mit Haarlinien.
+- **Neue Elemente:** zuerst vorhandene Tokens und Muster nutzen; keine neue Card-Variante, wenn eine Liste mit Haarlinien reicht. Bildschirmfotos am Handy (390 px) hell und dunkel prüfen.
 
 ## Bekannte Schwachstellen
 

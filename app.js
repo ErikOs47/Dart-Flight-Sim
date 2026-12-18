@@ -4,15 +4,17 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let P={};
-let COL=['#1F6FEB','#D6336C'];
+let COL=['#24527F','#A0650F'];
 function pal(){
 const t=document.documentElement.dataset.theme;
 const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
 const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
-P=dark?{ink:'#E7EFEA',mid:'#94A59C',faint:'rgba(255,255,255,0.16)',tipF:'#B4B2A9',barF:'#888780',barS:'#E7EFEA',ring:'rgba(0,0,0,0.4)',shF:'#444441',shS:'#B4B2A9',flF:'#712B13',flS:'#F0997B'}:{ink:'#14201B',mid:'#5A6A63',faint:'rgba(0,0,0,0.12)',tipF:'#B4B2A9',barF:'#5F5E5A',barS:'#2C2C2A',ring:'rgba(255,255,255,0.4)',shF:'#D3D1C7',shS:'#888780',flF:'#F5C4B3',flS:'#993C1D'};
-COL=[v('--ca')||'#1F6FEB',v('--cb')||'#D6336C'];
+// Farben aus dem Designsystem (style.css): Tinte, Grau, Haarlinie; Dart-Skizze in Stahl/Messing-Tönen
+P=dark?{ink:'#F1ECE1',mid:'#A0998C',faint:'rgba(241,236,225,0.14)',tipF:'#B9B3A6',barF:'#8C877D',barS:'#F1ECE1',ring:'rgba(0,0,0,0.45)',shF:'#3A3732',shS:'#B9B3A6',flF:'#5E1A1E',flS:'#F0544C'}:{ink:'#161513',mid:'#6B655A',faint:'rgba(22,21,19,0.12)',tipF:'#C9C3B6',barF:'#5E5A52',barS:'#2A2824',ring:'rgba(255,255,255,0.45)',shF:'#E2DCCF',shS:'#8C877D',flF:'#F2C9CB',flS:'#C21F28'};
+P.red=v('--red')||'#C21F28';P.green=v('--green')||'#17703E';
+COL=[v('--ca')||'#24527F',v('--cb')||'#A0650F'];
 }
-const CG='#1D9E75',CPC='#BA7517';
+const CG='#17703E',CPC='#A87106';
 const PH=window.DartPhys,D=PH.D,RHO=PH.RHO,YB=PH.YB,GK=PH.GK,F_RES=PH.F_RES,K_SCATTER=PH.K_SCATTER,shapeFor=PH.shapeFor,geom=PH.geom,sim3=PH.sim3,solveAng=PH.solveAng,scatter=PH.scatter;
 const FF="Barlow,system-ui,sans-serif";
 
@@ -27,7 +29,7 @@ const SEED=[
 {id:'target-littler-g1-23',brand:'Target',model:'Target Luke Littler G1 Prodigy',name:'Target Luke Littler G1 Prodigy (23 g)',short:'Littler G1',bw:23,len:52,dia:6.5,shape:'Gerade',bal:'Mitte',cg:50,url:SRC+'target-luke-littler-g1-prodigy-swiss-point-steel-tip-darts-23gm'}
 ];
 // Bei jeder Änderung an App oder Daten erhöhen (auch ?v= in index.html), damit Browser keine alte Version aus dem Cache nehmen
-const DATA_V='16';
+const DATA_V='17';
 const LS_KEY='dartlabor.custom.v1',OWN='Eigene';
 let brands=[],darts=SEED.slice(),custom=loadCustom(),brandSel='';
 function loadCustom(){try{const r=JSON.parse(localStorage.getItem(LS_KEY)||'[]');return Array.isArray(r)?r:[]}catch(e){return[]}}
@@ -171,7 +173,7 @@ out.forEach(o=>o.res.frames.forEach(f=>{if(f.y<y0)y0=f.y;if(f.y>y1)y1=f.y}));
 const pad=0.02;y0-=pad;y1+=pad;
 const sx=(W-24)/XB,top=20,bot=8,sy=(H-top-bot)/(y1-y0),ox=10,X=x=>ox+x*sx,Y=y=>top+(y1-y)*sy;
 c.strokeStyle=P.faint;c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(X(0),Y(YB));c.lineTo(X(XB),Y(YB));c.stroke();c.setLineDash([]);
-c.fillStyle='#D85A30';c.beginPath();c.arc(X(XB),Y(YB),3.5,0,7);c.fill();
+c.fillStyle=P.red;c.beginPath();c.arc(X(XB),Y(YB),3.5,0,7);c.fill();
 c.strokeStyle=P.mid;c.beginPath();c.arc(X(0),Y(hh),3,0,7);c.stroke();
 order().forEach(i=>{const o=out[i],on=i===act;
 c.globalAlpha=on?1:0.35;c.strokeStyle=COL[i];c.lineWidth=on?2.4:1.5;c.setLineDash(i?[5,3]:[]);c.beginPath();
@@ -268,8 +270,8 @@ c.fillStyle=P.mid;c.font='10px '+FF;c.textAlign='right';if(W>=420)c.fillText('ve
 c.strokeStyle=P.mid;c.lineWidth=1;c.beginPath();c.moveTo(ax,Y(M));c.lineTo(ax,Y(-M));c.stroke();
 c.textAlign='right';
 [M,-M].concat(bot-top>90?[M/2,-M/2]:[]).forEach(v=>{c.beginPath();c.moveTo(ax-3,Y(v));c.lineTo(ax+3,Y(v));c.stroke();c.fillText((v>0?'+':'−')+fmt(Math.abs(v),M<5?1:0),ax-5,Y(v)+3)});
-c.strokeStyle='#D85A30';c.lineWidth=1.5;c.beginPath();c.moveTo(ax-6,Y(0));c.lineTo(ax+6,Y(0));c.stroke();
-c.fillStyle='#D85A30';c.fillText('Bull',ax-5,Y(0)+3);
+c.strokeStyle=P.red;c.lineWidth=1.5;c.beginPath();c.moveTo(ax-6,Y(0));c.lineTo(ax+6,Y(0));c.stroke();
+c.fillStyle=P.red;c.fillText('Bull',ax-5,Y(0)+3);
 // Treffpunkte; Beschriftung rechts, bei Überlappung auseinanderschieben
 const yA=Y(out[0].dy),yB=Y(out[1].dy);let lA=yA,lB=yB;
 if(Math.abs(lA-lB)<13){const m=(lA+lB)/2,o=lA<=lB?-6.5:6.5;lA=m+o;lB=m-o}
@@ -305,7 +307,7 @@ c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
 c.strokeStyle=P.faint;c.lineWidth=1;
 [6.35,15.9,99,107].forEach(r=>{c.beginPath();c.arc(cx,cy,r*s,0,7);c.stroke()});
 for(let k=0;k<20;k++){const a=(k*18-9)*D;c.beginPath();c.moveTo(cx+15.9*s*Math.sin(a),cy-15.9*s*Math.cos(a));c.lineTo(cx+107*s*Math.sin(a),cy-107*s*Math.cos(a));c.stroke()}
-c.fillStyle='#D85A30';c.beginPath();c.arc(cx,cy,2.5,0,7);c.fill();
+c.fillStyle=P.red;c.beginPath();c.arc(cx,cy,2.5,0,7);c.fill();
 out.forEach((o,i)=>{
 c.globalAlpha=0.8;c.fillStyle=COL[i];c.strokeStyle=COL[i];c.lineWidth=1.3;o.sc.forEach(q=>{c.beginPath();c.arc(X(q[0]),Y(q[1]),i?3.4:2.4,0,7);i?c.stroke():c.fill()});c.globalAlpha=1;
 c.strokeStyle=COL[i];c.lineWidth=1.4;c.setLineDash(i?[4,3]:[]);c.beginPath();c.arc(X(o.cx),Y(o.cy),o.r90*s,0,7);c.stroke();c.setLineDash([]);
