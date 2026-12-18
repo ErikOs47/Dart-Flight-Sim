@@ -68,6 +68,17 @@ function dart(over) {
   const soft = PH.impact(p, r, g, 10); assert(!soft.held && soft.steck < s0, 'weiches Board muss abkippen');
   console.log('Einschlag ok: Auftreffen', s0.toFixed(1), '° -> im Board', im.steck.toFixed(1), '°, Tiefe', im.e.toFixed(1), 'mm');
 }
+// 6. Kalibrierung aus 6 Zeitlupenvideos des Nutzers (Nov. 2026, Maßstab Zollstock): mittlerer Wurf 6,35 m/s, Anstellwinkel +13,9°,
+//    Nickrate −72 °/s, 25-g-Dart. Mit Flight-Faktor 0,8 steckt der Dart steiler als mit 1 (Foto: 24–29°, Modell darunter).
+{
+  const r0 = PH.fromMeasured({ mass: 25, cgTip: 50, tip: 26, bar: 50, dia: 7, shaft: 35, shape: 'n2' });
+  const steck = kfl => { const p = dart({ wt: r0.wt, cg: r0.cg, tip: 26, bar: 50, dia: 7, shaft: 35, grip: 50, v: 6.35, xb: 1.6, delta: 13.9 * D, wp: -72 * D, kfl: kfl });
+    p.ang = PH.solveAng(p, 0.0005); const r = PH.sim3(p, false); return PH.impact(p, r, PH.geom(p)).steck; };
+  const s8 = steck(0.8), s1 = steck(1);
+  assert(s8 > 12 && s8 < 26, 'kalibriert ' + s8);
+  assert(s8 > s1 + 2, 'Faktor 0,8 muss steiler stecken als 1: ' + s8 + ' / ' + s1);
+  console.log('Kalibrierung ok: Steckwinkel mit Faktor 0,8', s8.toFixed(1), '°, mit Faktor 1', s1.toFixed(1), '°');
+}
 // Checkout-Rechner: Wege rechnen richtig, Bogey-Zahlen, Standard-Tabelle gültig
 {
   const CO = require('../checkout.js');
@@ -96,5 +107,53 @@ function dart(over) {
   const a = CO.routes(32, 1, 'mid')[0].p, b = CO.routes(32, 1, 'pro')[0].p;
   assert(b > a, 'Profi trifft öfter');
   console.log('Checkout ok:', n, 'Wege (alle Reste, 1–3 Darts), 32 mit einem Dart', (a * 100).toFixed(0), '% (Modell)');
+}
+// Checkout-Karteikarten: Varianten gültig, Standard-Weg zuerst, Kasten (Leitner) funktioniert
+{
+  const CO = require('../checkout.js'), DR = require('../drill.js');
+  const val = id => CO.seg(id).v, key = ids => ids.slice(0, -1).slice().sort().join(',') + '|' + ids[ids.length - 1];
+  let cards = 0, n3 = 0;
+  for (let s = 2; s <= 170; s++) {
+    const vs = DR.variants(s, 'mid');
+    if (!CO.standard(s) || !CO.canFinish(s, 3)) { assert.strictEqual(vs.length, 0, 'Bogey ohne Karte ' + s); continue; }
+    cards++;
+    assert(vs.length >= 1 && vs.length <= 3, 'Anzahl Varianten ' + s + ': ' + vs.length);
+    assert.strictEqual(key(vs[0].darts), key(CO.standard(s)), 'Standard nicht zuerst ' + s);
+    assert.strictEqual(vs[0].kind, 'Standard');
+    const seen = new Set();
+    vs.forEach(v => {
+      assert(v.darts.length <= Math.max(3, 1) && v.darts.length <= CO.standard(s).length, 'zu viele Darts ' + s + ' ' + v.darts);
+      assert.strictEqual(v.darts.reduce((a, id) => a + val(id), 0), s, 'Summe ' + s + ' ' + v.darts);
+      assert(CO.seg(v.finish).dbl, 'kein Doppel am Ende ' + s);
+      assert(!seen.has(key(v.darts)), 'doppelter Weg ' + s); seen.add(key(v.darts));
+      if (v.kind === 'Alternative') assert(!v.darts.slice(0, -1).some(id => CO.seg(id).dbl), 'Doppel/Bull als Aufbau ' + s + ' ' + v.darts);   // Standard-Weg der Tabelle darf z. B. Bull D16 sein
+    });
+    if (vs.length === 3) n3++;
+  }
+  assert.strictEqual(cards, DR.scores('alle').length + DR.scores('tief').length, 'Kartenzahl');
+  assert(n3 >= 60, 'zu wenige Reste mit 3 Varianten: ' + n3);
+  assert.deepStrictEqual(DR.variants(170).map(v => v.darts.join(' ')), ['T20 T20 Bull']);
+  assert.deepStrictEqual(DR.variants(100).map(v => v.darts.join(' ')), ['T20 D20']);
+  assert(DR.variants(70).map(v => v.darts.join(' ')).includes('T10 D20'), '70: T10 D20');
+  assert.deepStrictEqual(DR.variants(159), []); assert.deepStrictEqual(DR.variants(171), []);
+  DR.RANGES.forEach(r => { const l = DR.scores(r.id); assert(l.length > 20 && l.every(x => x >= r.lo && x <= r.hi && CO.canFinish(x, 3)), 'Bereich ' + r.id); });
+  // Kasten: neue Karte + gewusst -> Fach 2, nochmal -> 3, nicht gewusst -> 1; Obergrenze 5
+  const st = {};
+  assert.strictEqual(DR.answer(st, 81, true), 2); assert.strictEqual(DR.answer(st, 81, true), 3);
+  for (let i = 0; i < 6; i++) DR.answer(st, 81, true);
+  assert.strictEqual(DR.boxOf(st, 81), DR.TOP);
+  assert.strictEqual(DR.answer(st, 81, false), 1); assert.strictEqual(st.seen[81], 9);
+  // Ziehen: nie dieselbe Karte direkt nacheinander; nicht gewusste Karten häufiger als sichere
+  const list = DR.scores('alle'), state = { box: {} };
+  list.forEach(s => { state.box[s] = DR.TOP; }); state.box[81] = 1;
+  let r = 1, hit = 0, back2back = 0, last = null;
+  const rng = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  for (let i = 0; i < 4000; i++) { const p = DR.pick(state, list, rng, last); if (p === last) back2back++; if (p === 81) hit++; last = p; }
+  assert.strictEqual(back2back, 0, 'gleiche Karte hintereinander');
+  assert(hit > 4000 * 0.10, 'Karte in Fach 1 zu selten: ' + hit);   // Gewicht 8 von ca. 8 + 122 × 0,4 ≈ 14 %
+  assert.strictEqual(DR.pick(state, [81], rng, 81), 81, 'einzige Karte darf wiederkommen');
+  const stats = DR.stats({ box: { 81: 1, 100: 2, 64: 3, 40: 5 } }, [81, 100, 64, 40, 32]);
+  assert.deepStrictEqual([stats.neu, stats.ueben, stats.sicher, stats.n], [1, 2, 2, 5]);
+  console.log('Karteikarten ok:', cards, 'Karten, davon', n3, 'mit 3 Varianten; Kasten (Fächer, Ziehen) funktioniert');
 }
 console.log('alle Tests ok');

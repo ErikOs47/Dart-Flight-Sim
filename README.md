@@ -4,7 +4,7 @@ Web-App rund ums Steel-Dart mit vier Bereichen (unten auf dem Handy, oben am Rec
 
 | Bereich | Was er kann |
 |---|---|
-| **Checkout** | Alle Checkout-Wege für einen Rest von 2–170 (Double-Out, Bull zählt als Doppel), mit 1–3 Darts in der Hand. Lieblingsdoppel wählen (z. B. D16, D20, Bull) → passender Weg zuerst. Standard-Weg aus einer verbreiteten Checkout-Tabelle, dazu alle weiteren Wege sortiert nach Chance im Modell, „Plan B“ falls der Treble nur das Single trifft, und bei Bogey-Zahlen ein Tipp zum Stellen. |
+| **Checkout** | Alle Checkout-Wege für einen Rest von 2–170 (Double-Out, Bull zählt als Doppel), mit 1–3 Darts in der Hand. Lieblingsdoppel wählen (z. B. D16, D20, Bull) → passender Weg zuerst. Standard-Weg aus einer verbreiteten Checkout-Tabelle, dazu alle weiteren Wege sortiert nach Chance im Modell, „Plan B“ falls der Treble nur das Single trifft, und bei Bogey-Zahlen ein Tipp zum Stellen. Dazu **Karteikarten**: zufällige Reste abfragen, 1–3 übliche Wege aufdecken, Karteikasten merkt sich, was du kannst. |
 | **Darts vergleichen** | Wurfanalyse: zwei Darts mit deinem Wurf fliegen lassen, Steckwinkel, Flugruhe und Treffhöhe vergleichen (Kurzfassung in Alltagssprache, Details einklappbar). |
 | **Wurf messen** | Wurf per Video, Steckwinkel per Foto. |
 | **Setup-Tipps** | Setup-Berater und alle Kennwerte. |
@@ -14,6 +14,14 @@ Web-App rund ums Steel-Dart mit vier Bereichen (unten auf dem Handy, oben am Rec
 - **Wege:** Alle Kombinationen aus Single, Doppel, Triple, 25 und Bull mit höchstens 3 Darts, letzter Dart ein Doppel oder Bull. Gleiche Felder in anderer Reihenfolge zählen als ein Weg (gezeigt wird die günstigere Reihenfolge). Kein Checkout: 159, 162, 163, 165, 166, 168, 169 und über 170.
 - **Standard-Weg:** 170–41 aus der Checkout-Tabelle von [G. Wessendorf, Uni Münster](https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html) (deckt sich weitgehend mit [dartbase.com](https://www.dartbase.com/outchart1.htm)); bei „6/10“-Alternativen die erste. Unter 41: gerader Rest direkt aufs Doppel, ungerader Rest mit einem Single auf 32, 16, 8, 4 oder 2.
 - **Chance (Modell, Annahme):** Treble/Doppel werden mit 15 % (Einsteiger), 30 % (Verein) oder 42–45 % (Profi) getroffen; daneben landet der Dart im Single derselben Zahl, bei den Nachbarzahlen oder (beim Doppel) außerhalb. Nach einem Fehlwurf spielt das Modell den besten Weg für den neuen Rest; bleibt nach drei Darts ein Rest, zählt dessen Chance in der nächsten Aufnahme zur Hälfte. Bull/25 als Vorbereitungsdart wird beim Sortieren um 6 % abgewertet (Konvention). Die Chancen sind Modellzahlen; Wege, die sich um 1–2 Prozentpunkte unterscheiden, sind praktisch gleich gut.
+
+## Checkout-Karteikarten
+
+Im Bereich „Checkout“ oben auf **Karteikarten** umschalten: Die App fragt zufällige Reste ab, du überlegst den Weg und deckst ihn auf. Zu jedem Rest zeigt sie 1–3 übliche Wege (Standard-Weg zuerst, dann Alternativen, dazu die Chance im Modell des Rechners und beim ersten Weg, was bei einem Fehlwurf ins Single zu tun ist). Danach „Gewusst“ oder „Nicht gewusst“.
+
+- **Zahlenbereich:** Alle 41–170, 101–170 (3-Dart-Reste), 41–100 oder unter 41. Bogey-Zahlen (159, 162, 163, 165, 166, 168, 169) kommen nicht vor.
+- **Karteikasten (Leitner):** Jede Zahl liegt in einem Fach 0–5 (0 = neu). „Gewusst“ schiebt ein Fach weiter, „Nicht gewusst“ zurück in Fach 1. Gezogen wird zufällig mit Gewichten (Fach 0: 6, Fach 1: 8, Fach 2: 4, Fach 3: 2, Fach 4: 1, Fach 5: 0,4), nie dieselbe Karte zweimal hintereinander. „Sicher“ gilt ab Fach 3, eine neue Karte braucht dafür zwei richtige Antworten. Der Stand liegt nur im `localStorage` dieses Geräts.
+- **Welche Alternativen?** Weg 1 ist immer der Standard-Weg der Tabelle. Die weiteren Wege stammen **nicht aus einer Tabelle** (die Quellen sind in der Entwicklungsumgebung nicht erreichbar), sondern aus Regeln für übliche Wege: höchstens so viele Darts wie der Standard-Weg, Aufbau über T20/T19/T18/T17 (bei 3 Darts auch T16/T15, bei 2 Darts jedes Treble oder Single), am Ende ein gängiges Doppel (D20, D16, D8, D10, D12, D18, D4, D14, Bull), nie ein Doppel oder Bull als Aufbau, möglichst verschiedene Doppel; innerhalb der Regeln entscheidet die Modellchance. Beispiele: 70 → T18 D8 / T10 D20 / T14 D14, 110 → T20 T10 D10 / T18 T16 D4 / T20 Bull. Bei 35 Resten (z. B. 170, 100, 97) gibt es so nur einen Weg. Eine echte Alternativ-Tabelle würde die Regeln ersetzen.
 
 # Wurfanalyse (Dart-Labor)
 
@@ -27,11 +35,11 @@ Web-App-Teil, um Steel-Tip-Darts **vor dem Kauf** per Flugsimulation zu vergleic
 
 Was die Tabelle im Modell zeigt: Das Trefferbild (R90) ändert sich durch das Setup kaum, es hängt am Wurf. Steckwinkel und Flugruhe lassen sich dagegen spürbar verschieben. Der Flight wirkt am stärksten, ist aber auch der am wenigsten abgesicherte Teil des Modells (Flight-Aerodynamik nur angenähert, siehe Modell).
 
-**Steckwinkel per Foto („Wurf messen“):** Steckende Pfeile genau von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen, optional eine senkrechte Kante als Referenz gegen Schräglage des Handys. Die App zeigt den Winkel je Pfeil sowie Mittelwert ± Streuung und schätzt daraus die Wurfgeschwindigkeit: Sie sucht die Geschwindigkeit, bei der der aktive Dart mit den übrigen eingestellten Wurfwerten genau so im Board steckt. Im Modell verschieben andere Annahmen für Abwurfhöhe (±10 cm), Nickrate (−412 °/s) oder Abstand (−20 cm) das Ergebnis nur um 0,1–0,2 m/s. Beispiel: drei Pfeile mit 24–29° (Mittel 25,7°) ergeben etwa 5,3 m/s (8 m/s ergäbe nur ≈ 7°).
+**Steckwinkel per Foto („Wurf messen“):** Steckende Pfeile genau von der Seite fotografieren, je Pfeil Spitze und Flight-Ende antippen, optional eine senkrechte Kante als Referenz gegen Schräglage des Handys. Die App zeigt den Winkel je Pfeil sowie Mittelwert ± Streuung und schätzt daraus die Wurfgeschwindigkeit: Sie sucht die Geschwindigkeit, bei der der aktive Dart mit den übrigen eingestellten Wurfwerten genau so im Board steckt. Im Modell verschieben andere Annahmen für Abwurfhöhe (±10 cm), Nickrate (−412 °/s) oder Abstand (−20 cm) das Ergebnis nur um 0,1–0,2 m/s. **Vorsicht:** Das gilt nur, wenn Anstellwinkel, Nickrate und Flight-Wirkung stimmen. Pendelt der Dart, steckt er steiler, als der Bogen allein ergibt. Beispiel: Drei Pfeile mit 24–29° ergaben mit Standardwerten 5,3 m/s, die Zeitlupenvideos desselben Spielers zeigten 6,35 m/s (siehe „Kalibrierung mit Zeitlupenvideos“). Die Geschwindigkeit besser per Video messen.
 
 Mit einem Maßstab (oberer und unterer Rand eines Rings auf dem Board antippen, z. B. Triple-Ring außen = 214 mm; senkrecht ist die Board-Fläche im Foto unverzerrt) und je Pfeil der Barrel-Front misst die App auch die **Einstecktiefe** (sichtbare Spitzenlänge minus sichtbarer Rest, etwa ±2 mm genau). Daraus berechnet sie den **Eindringwiderstand deines Boards** (Bewegungsenergie in Achsrichtung beim Auftreffen / Tiefe) und übernimmt ihn ins Modell. Reihenfolge: erst Geschwindigkeit schätzen (oder per Video messen), dann den Widerstand.
 
-Den eigenen Wurf kann man per Video messen (Abschnitt 2 der App): Wurf von der Seite filmen, Dart in einigen Bildern markieren, die App berechnet Geschwindigkeit, Abwurfwinkel, Anstellwinkel, Nickrate, Abwurfhöhe und Abstand und übernimmt sie in die Simulation.
+Den eigenen Wurf kann man per Video messen („Wurf messen“): Wurf von der Seite filmen, Dart in einigen Bildern markieren, die App berechnet Geschwindigkeit, Abwurfwinkel, Anstellwinkel, Nickrate, Abwurfhöhe und Abstand und übernimmt sie in die Simulation.
 
 Reines HTML/CSS/JavaScript, keine Abhängigkeiten, kein Build.
 
@@ -58,6 +66,8 @@ Online: In GitHub unter *Settings → Pages* „Deploy from a branch“, Branch 
 | `app.js` | Vergleich, Zeichnungen, Dart-Auswahl, Regler |
 | `checkout.js` | Checkout-Rechner: Wege, Standard-Tabelle, Treffermodell (ohne DOM) |
 | `checkout-ui.js` | Oberfläche des Checkout-Rechners |
+| `drill.js` | Checkout-Karteikarten: übliche Wege (Regeln) und Karteikasten nach Leitner (ohne DOM) |
+| `drill-ui.js` | Oberfläche der Karteikarten |
 | `nav.js` | Umschalten zwischen den Bereichen |
 | `video.js` | Oberfläche der Video-Messung |
 | `photo.js` | Steckwinkel per Foto messen, Wurfgeschwindigkeit schätzen |
@@ -122,6 +132,21 @@ Quellen der Maße: Händlerangaben von [a-zdarts.com](https://a-zdarts.com) (138
 
 **Grenzen:** Bei 30 Bildern/s bewegt sich der Dart je Bild um ca. 20 cm und ist verwischt, Nickrate und Anstellwinkel sind dann nicht messbar. Schräge Kamera, Weitwinkel-Verzeichnung und eine Referenzstrecke außerhalb der Wurfebene verfälschen Strecken und Winkel. Seitliche Abweichungen (Gieren) sieht die Seitenansicht nicht. Ein einzelner Wurf ist nicht repräsentativ, deshalb mehrere mitteln.
 
+## Kalibrierung mit Zeitlupenvideos (Nov. 2026)
+
+Sechs Zeitlupenvideos eines Spielers (iPhone, als 30-Bilder/s-Datei mit 1024 × 576 px exportiert, Kamera schräg von der Seite, Dart ≈ 30 px lang), ausgewertet außerhalb der App:
+
+- **Maßstab** längs der Flugbahn aus einem 1 m langen Zollstock auf dem Tisch: 238 bzw. 252 px/m (zwei Kamerastandorte). Gegenprobe Board: 451 mm senkrecht = 135 px, mal Verkürzung 0,9 → ≈ 270 px/m. (Ein erster Versuch mit der Dartlänge im Bild als Maßstab war falsch: Die dünne Spitze fehlt im Differenzbild, der Dart wirkt zu kurz, die Geschwindigkeit kam ≈ 40 % zu hoch heraus.)
+- **Zeitbasis:** Die Datei läuft mit 30 Bildern/s. Aus der Krümmung der Flugbahn (Schwerkraft) mit diesem Maßstab ergeben sich 219–260 Bilder/s (Mittel ≈ 247) → Aufnahme mit 240 Bildern/s. Der Zollstock lag einige Zentimeter hinter der Flugbahn (weiter von der Kamera); damit die Schwerkraft genau 240 Bilder/s ergibt, muss der Maßstab an der Flugbahn ≈ 6 % größer sein. Geschwindigkeit daher eher 6,0–6,3 m/s als 6,35 m/s.
+- **Geometrie:** Spieler an der Oche (2,37 m), Körpermitte im Video ≈ 2,55 m vor dem Board; der Dart wird ≈ 1,4–1,5 m vor dem Board losgelassen (gestreckter Arm, Oberkörper nach vorn).
+- **Wurf** (Mittel ± Streuung, 6 Würfe; Winkel etwa 20–40 ms nach dem Loslassen): Geschwindigkeit 6,35 ± 0,13 m/s mit Zollstock-Maßstab (≈ 6,0–6,3 m/s, siehe Zeitbasis), Bahn 11,5 ± 1,4° nach oben, Anstellwinkel +13,9 ± 4,5°, Nickrate −72 ± 99 °/s.
+- **Dartwinkel im Flug:** von etwa +18…+34° (Spitze oben) gleichmäßig auf −10…−20° (Spitze unten) kurz vor dem Board.
+- **Flight-Faktor** (`kfl`, wirksame Flight-Fläche) per Ausgleichsrechnung gegen den Dartwinkel-Verlauf: je Wurf 0,5–1,15, über alle Würfe am besten 0,8–0,85 (Abweichung 1,39°); mit 1 kaum schlechter (1,51°). Das Modell passt also im Rahmen der Messgenauigkeit.
+- **Test gegen das Foto:** Mit den gemessenen Wurfwerten sagt das Modell 13–30° Steckwinkel im Board voraus (Mittel ≈ 20°); das Foto steckender Pfeile desselben Spielers zeigt 24–29°. Tendenziell etwas zu flach.
+- **Eindringwiderstand:** Tiefe ≈ 14 mm (Foto) bei 25 g und 6,0–6,3 m/s → 26–43 N, Standard jetzt 35 N.
+
+Unsicher: Achsenwinkel aus der Hauptachse der bewegten Pixel (±5°), Zollstock nicht exakt in der Tiefe der Flugbahn, Schwerpunkt und Längen des Darts geschätzt, schräge Kameraperspektive pauschal korrigiert.
+
 ## Modell
 
 3D-Starrkörper, explizite Integration (Δt 0,5 ms; Streuwürfe 1 ms) vom Abwurf, bis die Spitze die Board-Ebene erreicht.
@@ -161,7 +186,8 @@ James & Potts (2018) haben 225 Würfe von 19 Amateuren gefilmt: Median 6,0 m/s, 
 | Flight No.6 (Slim) | ca. 44 × 24 mm | Quellen uneinheitlich |
 | Griff-Nickimpuls | 0,25 rad/s (≈ 14 °/s) pro mm Abstand Griff–Schwerpunkt, Griff hinter Schwerpunkt → Spitze kippt nach unten | grob geschätzt; Griff 25 mm hinter dem Schwerpunkt ergibt ≈ −400 °/s, passt zur Größenordnung bei James & Potts |
 | Nickrate / Anstellwinkel beim Abwurf | Regler, Standard 0 | Amateur-Median: −412 °/s, +2,9° (James & Potts 2018) |
-| Eindringwiderstand | 23 N (Standard) | aus einem Nutzerfoto zurückgerechnet: Einstecktiefe ≈ 14 mm (± 3 mm zwischen 3 Pfeilen), 25-g-Dart, ≈ 5,3 m/s (aus dem Steckwinkel) → 20–28 N; vorher geschätzt 50 N. Pro Board per Foto kalibrierbar |
+| Eindringwiderstand | 35 N (Standard) | Einstecktiefe ≈ 14 mm (Nutzerfoto, ± 3 mm zwischen 3 Pfeilen), 25-g-Dart, 6,35 m/s (Zeitlupenvideos) → 28–43 N. Pro Board per Foto kalibrierbar (dafür muss die Geschwindigkeit stimmen) |
+| Flight-Wirkung | Regler, Standard 1 | Kalibrierfaktor auf die wirksame Flight-Fläche; aus 6 Videos eines Spielers 0,8 (1 kaum schlechter) |
 | Board-Haltemoment | Q = 1000 N/m² (bei 10 mm Tiefe 0,1 N·m, etwa 8× das Schwerkraftmoment eines 22-g-Darts) | grob abgeschätzt aus der Eindringkraft; unter etwa 400 N/m² kippen Darts mit ~8 mm Tiefe merklich nach |
 | Massen Spitze/Schaft/Flight | 1,5 g je 25 mm / 0,02 g je mm / 0,75 g (No.2), 0,55 g (No.6) | geschätzt; bei „Mein Dart“ steckt der Fehler im zurückgerechneten Barrel, Gesamtmasse und Schwerpunkt stimmen trotzdem |
 | Wurfstreuung „Standard“ | 1 σ: 0,12 m/s, 0,36°, 1,2°, 52 °/s, 3 mm | grobe Annahme, nicht gemessen |
@@ -181,7 +207,8 @@ Die Streuung (R90) hängt vor allem an der angenommenen Wurfstreuung, nicht am D
 
 ## Ideen
 
-- Scorer (501/301 mit Checkout-Hinweis aus dem Rechner), Trainingsspiele (Around the Clock, Bob's 27, Checkout-Training 121), Statistik pro Doppel
+- Scorer (501/301 mit Checkout-Hinweis aus dem Rechner), Trainingsspiele (Around the Clock, Bob's 27), Statistik pro Doppel
+- Karteikarten: Alternativ-Wege aus einer echten Checkout-Tabelle statt aus Regeln; Antwort selbst eintippen statt nur aufdecken; Wege ab 2 Darts (Reste 2–40) ausbauen
 
 - Weitere Marken und Soft-Tip-Darts
 - Mehr Flight-Formen (Kite, Pear, Vortex …)

@@ -26,7 +26,7 @@ node test/run.js                 # Rechentests ohne Browser (Physik, Messung, R�
 
 - Kein Build, keine Abhängigkeiten, kein `package.json`.
 - Veröffentlicht über **GitHub Pages** aus `main` (Ordner `/`, `.nojekyll` vorhanden).
-- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `13`). Sonst zeigt v. a. Safari die alte Version.
+- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `16`). Sonst zeigt v. a. Safari die alte Version.
 - Browser-Tests: Chromium und Playwright sind in Cloud-Sessions vorinstalliert (`require('playwright')`, ggf. `NODE_PATH=$(npm root -g)`). Bisher liegen keine E2E-Tests im Repo (siehe To-dos); geprüft wurde mit Wegwerf-Skripten: Seite laden, Regler per `el.value=…; el.dispatchEvent(new Event('input'))` setzen, Texte/Screenshots prüfen, `pageerror`/Konsole auf Fehler prüfen, Desktop (1200 px) **und** Handy (390 px).
 
 ## Architektur
@@ -43,6 +43,8 @@ Reines HTML/CSS/JS. Skripte werden in dieser Reihenfolge geladen (`index.html`),
 | `advisor.js` | Setup-Berater (Wirkungstabelle, Zielsuche) | – (nutzt `DartLab`) | ja |
 | `checkout.js` | Checkout-Wege, Standard-Tabelle, Treffermodell | `window.DartCheckout` (bzw. `module.exports`) | nein, läuft in Node |
 | `checkout-ui.js` | Oberfläche Checkout | – | ja |
+| `drill.js` | Checkout-Karteikarten: `variants()` (übliche Wege) und Karteikasten (Leitner) | `window.DartDrill` (bzw. `module.exports`) | nein, läuft in Node |
+| `drill-ui.js` | Oberfläche der Karteikarten (Umschalter im Checkout-Bereich) | – | ja |
 | `nav.js` | Bereiche umschalten (`.page[data-page]`, `#hash`), löst `resize` und `dartapp:page` aus | – | ja |
 | `style.css` | Layout, Hell/Dunkel (CSS-Variablen `--ca`, `--cb` …) | | |
 | `data/brands.json`, `data/brands/<marke>.json` | Dart-Datenbank (357 Darts, 10 Marken) | | |
@@ -81,6 +83,8 @@ Vier `.page`-Container, immer nur einer sichtbar: `checkout`, `vergleich` (Darts
 | `dartlabor.throws.v1` | gemerkte Video-Würfe |
 | `dartapp.tab.v1` | zuletzt geöffneter Bereich |
 | `dartapp.checkout.v1` | Checkout: Rest, Darts in der Hand, Lieblingsdoppel, Treffsicherheit |
+| `dartapp.drill.v1` | Karteikarten: Zahlenbereich, Fach je Zahl (`box`), Anzahl Antworten (`seen`), letzte Karte |
+| `dartapp.comode.v1` | Checkout-Bereich: `calc` (Rechner) oder `drill` (Karteikarten) |
 | `dartlabor.photo.v1` | zuletzt per Foto gemessene Steckwinkel und Einstecktiefen (kein Bild) |
 
 Bei inkompatiblen Formatänderungen den Schlüssel hochzählen (`.v2`), nicht still alte Daten falsch lesen. Geladene Werte immer validieren (`isFinite`, erlaubte `shape`).
@@ -96,8 +100,9 @@ Bei inkompatiblen Formatänderungen den Schlüssel hochzählen (`.v2`), nicht st
 - Massen: Spitze 1,5 g je 25 mm, Schaft 0,02 g/mm, Flight 0,75 g (No.2) / 0,55 g (No.6), Barrel als Punktmasse bei `cg`.
 - Flight: Polygon-Umriss, Auftriebsanstieg nach Helmbold, Rumpf-Interferenz, Druckpunkt per Streifentheorie, Plattenwiderstand. Rumpf: Querkraft, Stirnwiderstand, laminare Hautreibung. Nick-/Rolldämpfung, Nachlauf-Abschwächung des Flights.
 - Griff: zusätzliche Nickrate `GK · (Schwerpunkt − Griff) · v/7` mit `GK = 0,25 rad/s pro mm` (**Annahme**).
-- Drall fest 5 U/s, Luftdichte 1,204 kg/m³. Eindringwiderstand `F_RES = 23 N` (aus Nutzerfoto abgeleitet, vorher 50 N geschätzt), pro Wurf über `p.fres` überschreibbar; `app.js` setzt `p.fres = boardF || F_RES` (`boardF` = Foto-Kalibrierung, gespeichert im Zustand).
+- Drall fest 5 U/s, Luftdichte 1,204 kg/m³. Eindringwiderstand `F_RES = 35 N` (Tiefe aus Nutzerfoto + Geschwindigkeit aus Nutzervideos mit Zollstock-Maßstab; zwischenzeitlich fälschlich 23 N und 60 N), pro Wurf über `p.fres` überschreibbar; `app.js` setzt `p.fres = boardF || F_RES` (`boardF` = Foto-Kalibrierung, gespeichert im Zustand).
 - `impact(p, r, g, Q)`: Einschlag in der Seitenebene. Spitze seitlich festgehalten, dringt mit `F_RES` ein; Dart dreht um die Spitze (Startdrehrate aus Drehimpuls um die Spitze, nutzt `r.vx, r.vy, r.wz` aus `sim3`), Board-Haltemoment `Q_HOLD · e²` (Annahme 1000 N/m²), Schwerkraft. Liefert `steck` (im Board), `held`, `e`. Ergebnis im Modell: fest steckende Darts kippen nur 0–2° nach.
+- `p.kfl`: Kalibrierfaktor auf die wirksame Flight-Fläche in `sim3` (Regler „Flight-Wirkung“, id `kf`, in `THROW`). Aus 6 Nutzervideos ≈ 0,8 (1 kaum schlechter), Standard 1 (siehe README „Kalibrierung mit Zeitlupenvideos“).
 - `build(s, ov)`: `ov` überschreibt einzelne Wurfwerte (z. B. `{v}` für die Geschwindigkeitsschätzung).
 - `scatter(p, k, sig)`: 24 Würfe mit fester Zufallsfolge (für alle Darts gleich); `sig` = eigene Streuung in SI, sonst Standard `SIG · K_SCATTER`.
 - `fromMeasured(m)`: rechnet aus gemessener Gesamtmasse und Gesamtschwerpunkt Barrel-Gewicht und Barrel-Schwerpunkt so zurück, dass das Modell die Messwerte exakt trifft.
@@ -133,7 +138,7 @@ Nach Einfluss auf die Aussagekraft sortiert:
 1. **Schwerpunkt der Datenbank-Darts geschätzt** (aus „vorn/Mitte/hinten“). Schwerpunkt und Massenverteilung bestimmen Pendeln und Steckwinkel stark. Für den eigenen Dart gelöst durch „Mein Dart“, für Fremd-Darts nicht.
 2. **Einschlag-Modell vereinfacht** (Schritt 3, umgesetzt): 2D, Board-Haltemoment `Q_HOLD` grob geschätzt, kein Abprallen, keine Verformung des Boards. Ergebnis „kippt kaum nach“ hängt daran, dass das Board fest hält; mit einem Foto allein lässt sich `Q_HOLD` nicht von der Wurfgeschwindigkeit trennen (dafür Video + Foto desselben Wurfs).
 3. **Griff-Nickimpuls `GK` ist erfunden** (nur Größenordnung an J&P angepasst). Gerade die Nickrate verursacht die größten Unterschiede zwischen Setups. Mit nur einem eigenen Dart lässt sich Hand- und Dart-Anteil nicht trennen.
-4. **Flight-Aerodynamik nicht validiert** (Re ≈ 16 000, Kreuzflügel, Abschattung durch das Barrel pauschal max. 8 %). Der Flight hat im Modell den größten Effekt (Slim statt Standard bei −400 °/s: −17° Steckwinkel) – als „großer Effekt“ lesen, nicht als exakte Zahl.
+4. **Flight-Aerodynamik**: Gegen 6 Nutzervideos passt das Modell im Rahmen der Messgenauigkeit (bester Faktor 0,8, mit 1 Abweichung 1,5° statt 1,4°); der vorhergesagte Steckwinkel liegt aber eher 5–10° unter dem Foto. Pendeltest gegen James & Potts passte mit 1. Der Flight hat im Modell den größten Effekt – als „großer Effekt“ lesen, nicht als exakte Zahl.
 5. **Streuung:** Standardwerte sind Annahmen; „Mein Wurf“ behandelt die Parameter als unabhängig (echte Korrelationen fehlen → Trefferbild eher zu breit); seitliche Streuung immer Annahme. R90 hängt fast nur am Wurf, kaum am Setup.
 6. **Video-Messung nicht mit echten Videos erprobt** (Bewegungsunschärfe, Kompression, Perspektive, Weitwinkel). Nur Seitenansicht: kein Gieren. Bei 30 fps sind Nickrate und Anstellwinkel nicht messbar.
 7. **Gleicher Wurf** heißt gleiche Geschwindigkeit; dass man schwerere Darts in der Praxis etwas langsamer wirft, fehlt.
@@ -144,19 +149,30 @@ Nach Einfluss auf die Aussagekraft sortiert:
 - `routes(s, k, skill)`: alle Wege (≤ k Darts, letzter Dart Doppel/Bull), Standard-Weg (falls mit k Darts möglich) zuerst, Rest nach Modellchance; `planB`, `setupShot`, `standard`, `bogeys`.
 - Modellchance: Dynamische Programmierung `V[k][s]` über alle 62 Zielfelder mit einfachem Streumodell (`SKILL`, `outcomes`) – **Annahme**, nur zum Sortieren. Standard-Weg aus Tabelle (Quelle im Code/README).
 
+## Checkout-Karteikarten (`drill.js`, `drill-ui.js`)
+
+- Im Checkout-Bereich Umschalter Rechner | Karteikarten (`#coMode`, `#coCalc` / `#coDrill`). Die Grid-Regeln für breite Bildschirme gelten für `#coCalc`, nicht mehr für `#p-checkout`.
+- `variants(s, skill, want)`: Weg 1 = Standard-Weg aus `checkout.js`; weitere Wege (max. 3 gesamt) nach Regeln, **nicht aus einer Tabelle** (Quellen-Hosts uni-muenster.de und dartbase.com sind in Cloud-Sessions gesperrt): höchstens so viele Darts wie der Standard-Weg, Aufbau T20–T17 (3 Darts: auch T16/T15; 2 Darts: jedes Treble/Single), gängiges Doppel am Ende (`DBL`), kein Doppel/Bull als Aufbau, zuerst andere Doppel, Reihenfolge nach Modellchance. Regeln stehen im Kopf von `drill.js` und im README.
+- Karteikasten: Fächer 0 (neu) bis 5; `answer()` schiebt ein Fach weiter oder zurück auf 1, `pick()` zieht gewichtet (`WEIGHT`), nie dieselbe Karte direkt nacheinander; `stats()` zählt neu / zum Üben (Fach 1–2) / sicher (3–5). `Math.random` ist für Tests austauschbar.
+- Die Prozentwerte nutzen die im Rechner gewählte Treffsicherheit (`dartapp.checkout.v1`).
+- Auf dem Handy ist die Bewertungsleiste (`.drbtns`) per `position:sticky` über der Tab-Leiste angeheftet, weil Karten mit 3 Varianten höher als der Bildschirm sind.
+
 ## Offene To-dos
 
 Mit dem Nutzer abgesprochene Reihenfolge (Schritt 1–3 sind erledigt):
 
 - [x] Schritt 1: „Mein Dart“ (gemessene Werte) und „Mein Wurf“ (eigene Streuung)
 - [x] Schritt 2: Setup-Berater (Wirkungstabelle, Zielsuche)
-- [x] Schritt 3: Einschlag-Modell (Steckwinkel im Board, Abkippen) und Steckwinkel per Foto. Erstes Nutzerfoto (3 Pfeile, Winkel 24–29°, Mittel 25,7° ± 2,7° nach Schräglagen-Ausgleich 1,2°) → im Modell ≈ 5,3 m/s. Einstecktiefe aus dem Foto (Maßstab Triple-Ring, Spitzen 26 mm sichtbar) 11–17 mm, Mittel ≈ 14 mm → Eindringwiderstand ≈ 23 N (Dart des Nutzers: 23 g Barrel, ≈ 25 g gesamt; Schwerpunkt noch nicht gemessen).
-- [ ] **Schritt 4: Kalibrierung** – 2–3 Modellfaktoren (Flight-Auftrieb, Dämpfung, `GK`) so anpassen, dass die Simulation die gemessenen Würfe mit dem eigenen Dart nachbildet; Restfehler anzeigen. Braucht echte Zeitlupenvideos des Nutzers.
+- [x] Schritt 3: Einschlag-Modell (Steckwinkel im Board, Abkippen) und Steckwinkel per Foto. Erstes Nutzerfoto (3 Pfeile, Winkel 24–29°, Mittel 25,7° ± 2,7° nach Schräglagen-Ausgleich 1,2°) Einstecktiefe aus dem Foto (Maßstab Triple-Ring, Spitzen 26 mm sichtbar) 11–17 mm, Mittel ≈ 14 mm. Die Geschwindigkeitsschätzung aus dem Foto (5,3 m/s) war zu niedrig, weil sie Pendeln ignoriert; die Videos zeigen 6,35 m/s. Dart des Nutzers: 23 g Barrel, ≈ 25 g gesamt; Schwerpunkt und Gesamtlänge noch nicht gemessen.
+- [~] **Schritt 4: Kalibrierung** – offline mit 6 Nutzervideos erledigt (Maßstab Zollstock 1 m auf dem Tisch; 6,35 m/s; Flight-Faktor ≈ 0,8; Eindringwiderstand 35 N; Ergebnisse im README). Lehre: Dartlänge im Differenzbild ist als Maßstab unbrauchbar (Spitze fehlt). Offen: automatische Kalibrierung in der App (Dartwinkel-Verlauf → Faktor per Ausgleichsrechnung, Restfehler anzeigen); Schwerpunkt und Längen des Nutzer-Darts messen lassen; Nutzer steht an der Oche bei 2,37 m, lässt ≈ 1,4–1,5 m vor dem Board los (Regler „Abstand“ entsprechend); Zollstock lag einige cm hinter der Flugbahn → Geschwindigkeit eher 6,0–6,3 m/s.
+- [ ] Video-Messung in der App: Bildrate bei Zeitlupen-Exporten aus der Schwerkraft schätzen (Dateien laufen mit 30 Bildern/s, Aufnahme 240); Achsenwinkel automatisch je Bild.
 - [ ] Video-Messung mit echten Handyvideos testen und Tracker nachschärfen.
 - [ ] Kennwert **Fehlertoleranz** (mm Abweichung pro typischem Wurffehler, z. B. pro 0,1 m/s und pro 100 °/s) als Alternative zu R90.
 - [ ] Ergebnisse als Bandbreite statt Einzelwert (Unsicherheit von `GK`, Schwerpunkt).
 - [ ] Bauteil-Datenbank für Schäfte, Flights, Spitzen (Länge, Masse); weitere Flight-Formen (Kite, Pear, Vortex …).
 - [ ] Dartsmind: keine öffentliche API/kein dokumentierter Export gefunden (Stand Nov. 2026). Falls der Nutzer eine Exportdatei liefert → Import der Trefferpositionen als echtes Trefferbild (inkl. seitlicher Streuung).
 - [ ] Playwright-Smoke-Test ins Repo (`test/e2e.js`), inkl. synthetischem Wurfvideo.
+- [x] Checkout-Karteikarten (Dez. 2026): zufällige Reste, 1–3 übliche Wege, Karteikasten.
+- [ ] Karteikarten: Alternativ-Wege aus einer echten Checkout-Tabelle statt aus Regeln (Nutzer liefert Tabelle oder gibt die Quell-Hosts frei); Eintippen der Antwort statt Aufdecken; Wege für Reste 2–40 ausbauen.
 - [ ] Weitere Module (Vorschlag): Scorer 501 mit Checkout-Hinweis, Trainingsspiele, Doppel-Statistik.
 - [ ] Optional: Ablenkung durch bereits steckende Darts (Gruppieren), Soft-Tip.
