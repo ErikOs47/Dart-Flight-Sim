@@ -7,7 +7,7 @@
 <meta name="description" content="Checkout-Wege finden, Darts vergleichen, eigenen Wurf messen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header class="top"><h1><span class="logo" aria-hidden="true"></span>Dart-App</h1></header>
@@ -21,6 +21,8 @@
 
 <!-- Checkout-Rechner -->
 <div class="page" id="p-checkout" data-page="checkout">
+<div class="modes"><div class="pill" id="coMode" role="group" aria-label="Rechner oder Karteikarten"><button data-m="calc" aria-pressed="true">Rechner</button><button data-m="drill" aria-pressed="false">Karteikarten</button></div></div>
+<div id="coCalc">
 <section aria-labelledby="h-co" class="co">
 <h2 id="h-co">Checkout-Rechner</h2>
 <p class="lead">Wie viel brauchst du noch?</p>
@@ -45,6 +47,28 @@
 <p class="note">Bull zählt als Doppel (50). Kein Checkout gibt es bei 159, 162, 163, 165, 166, 168, 169 und über 170.</p>
 </details>
 </section>
+</div>
+
+<!-- Checkout-Karteikarten -->
+<div id="coDrill" hidden>
+<section aria-labelledby="h-dr" class="co">
+<h2 id="h-dr">Karteikarten</h2>
+<p class="lead">Rest ansehen, Weg im Kopf überlegen, aufdecken.</p>
+<div class="chips" id="drR" role="group" aria-label="Zahlenbereich"></div>
+<div class="drstat" id="drStat" aria-live="polite"></div>
+</section>
+<section aria-live="polite" id="drOut">
+<div class="card drcard" id="drCard"></div>
+<div class="drbtns" id="drBtns"></div>
+</section>
+<section>
+<details class="more" id="drSet"><summary>So funktioniert es</summary>
+<p class="note"><b>Karteikasten:</b> Jede Zahl liegt in einem Fach. Wusstest du den Weg, rutscht sie ein Fach weiter und kommt seltener. Zahlen, die du nicht wusstest, kommen zurück ins erste Fach und öfter. „Sicher“ ist eine Zahl erst nach zwei richtigen Antworten in Folge. Dein Stand bleibt auf diesem Gerät gespeichert.</p>
+<p class="note"><b>Varianten:</b> Der erste Weg ist der Standard-Weg aus der Checkout-Tabelle (siehe Rechner). Die weiteren Wege stammen nicht aus einer Tabelle, sondern aus einfachen Regeln für übliche Wege: möglichst wenige Darts, Aufbau über T20, T19, T18, T17 (bei kleinen Resten auch andere Felder), am Ende ein gängiges Doppel, wenn möglich verschiedene Doppel. Welcher Weg bei zwei fast gleichen der bessere ist, hängt von deinem Wurf ab. Die Prozentzahl ist die Chance im Modell des Rechners (Treffsicherheit wie dort eingestellt), keine Statistik.</p>
+<div class="vbar2"><button id="drReset">Fortschritt zurücksetzen</button></div>
+</details>
+</section>
+</div>
 </div>
 
 <!-- Darts vergleichen -->
@@ -359,14 +383,16 @@
 </section>
 </div>
 </main>
-<script src="physics.js?v=15"></script>
-<script src="checkout.js?v=15"></script>
-<script src="measure.js?v=15"></script>
-<script src="app.js?v=15"></script>
-<script src="video.js?v=15"></script>
-<script src="photo.js?v=15"></script>
-<script src="advisor.js?v=15"></script>
-<script src="checkout-ui.js?v=15"></script>
-<script src="nav.js?v=15"></script>
+<script src="physics.js?v=16"></script>
+<script src="checkout.js?v=16"></script>
+<script src="measure.js?v=16"></script>
+<script src="app.js?v=16"></script>
+<script src="video.js?v=16"></script>
+<script src="photo.js?v=16"></script>
+<script src="advisor.js?v=16"></script>
+<script src="checkout-ui.js?v=16"></script>
+<script src="drill.js?v=16"></script>
+<script src="drill-ui.js?v=16"></script>
+<script src="nav.js?v=16"></script>
 </body>
 </html>

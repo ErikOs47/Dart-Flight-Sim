@@ -4,7 +4,7 @@ Web-App rund ums Steel-Dart mit vier Bereichen (unten auf dem Handy, oben am Rec
 
 | Bereich | Was er kann |
 |---|---|
-| **Checkout** | Alle Checkout-Wege für einen Rest von 2–170 (Double-Out, Bull zählt als Doppel), mit 1–3 Darts in der Hand. Lieblingsdoppel wählen (z. B. D16, D20, Bull) → passender Weg zuerst. Standard-Weg aus einer verbreiteten Checkout-Tabelle, dazu alle weiteren Wege sortiert nach Chance im Modell, „Plan B“ falls der Treble nur das Single trifft, und bei Bogey-Zahlen ein Tipp zum Stellen. |
+| **Checkout** | Alle Checkout-Wege für einen Rest von 2–170 (Double-Out, Bull zählt als Doppel), mit 1–3 Darts in der Hand. Lieblingsdoppel wählen (z. B. D16, D20, Bull) → passender Weg zuerst. Standard-Weg aus einer verbreiteten Checkout-Tabelle, dazu alle weiteren Wege sortiert nach Chance im Modell, „Plan B“ falls der Treble nur das Single trifft, und bei Bogey-Zahlen ein Tipp zum Stellen. Dazu **Karteikarten**: zufällige Reste abfragen, 1–3 übliche Wege aufdecken, Karteikasten merkt sich, was du kannst. |
 | **Darts vergleichen** | Wurfanalyse: zwei Darts mit deinem Wurf fliegen lassen, Steckwinkel, Flugruhe und Treffhöhe vergleichen (Kurzfassung in Alltagssprache, Details einklappbar). |
 | **Wurf messen** | Wurf per Video, Steckwinkel per Foto. |
 | **Setup-Tipps** | Setup-Berater und alle Kennwerte. |
@@ -14,6 +14,14 @@ Web-App rund ums Steel-Dart mit vier Bereichen (unten auf dem Handy, oben am Rec
 - **Wege:** Alle Kombinationen aus Single, Doppel, Triple, 25 und Bull mit höchstens 3 Darts, letzter Dart ein Doppel oder Bull. Gleiche Felder in anderer Reihenfolge zählen als ein Weg (gezeigt wird die günstigere Reihenfolge). Kein Checkout: 159, 162, 163, 165, 166, 168, 169 und über 170.
 - **Standard-Weg:** 170–41 aus der Checkout-Tabelle von [G. Wessendorf, Uni Münster](https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html) (deckt sich weitgehend mit [dartbase.com](https://www.dartbase.com/outchart1.htm)); bei „6/10“-Alternativen die erste. Unter 41: gerader Rest direkt aufs Doppel, ungerader Rest mit einem Single auf 32, 16, 8, 4 oder 2.
 - **Chance (Modell, Annahme):** Treble/Doppel werden mit 15 % (Einsteiger), 30 % (Verein) oder 42–45 % (Profi) getroffen; daneben landet der Dart im Single derselben Zahl, bei den Nachbarzahlen oder (beim Doppel) außerhalb. Nach einem Fehlwurf spielt das Modell den besten Weg für den neuen Rest; bleibt nach drei Darts ein Rest, zählt dessen Chance in der nächsten Aufnahme zur Hälfte. Bull/25 als Vorbereitungsdart wird beim Sortieren um 6 % abgewertet (Konvention). Die Chancen sind Modellzahlen; Wege, die sich um 1–2 Prozentpunkte unterscheiden, sind praktisch gleich gut.
+
+## Checkout-Karteikarten
+
+Im Bereich „Checkout“ oben auf **Karteikarten** umschalten: Die App fragt zufällige Reste ab, du überlegst den Weg und deckst ihn auf. Zu jedem Rest zeigt sie 1–3 übliche Wege (Standard-Weg zuerst, dann Alternativen, dazu die Chance im Modell des Rechners und beim ersten Weg, was bei einem Fehlwurf ins Single zu tun ist). Danach „Gewusst“ oder „Nicht gewusst“.
+
+- **Zahlenbereich:** Alle 41–170, 101–170 (3-Dart-Reste), 41–100 oder unter 41. Bogey-Zahlen (159, 162, 163, 165, 166, 168, 169) kommen nicht vor.
+- **Karteikasten (Leitner):** Jede Zahl liegt in einem Fach 0–5 (0 = neu). „Gewusst“ schiebt ein Fach weiter, „Nicht gewusst“ zurück in Fach 1. Gezogen wird zufällig mit Gewichten (Fach 0: 6, Fach 1: 8, Fach 2: 4, Fach 3: 2, Fach 4: 1, Fach 5: 0,4), nie dieselbe Karte zweimal hintereinander. „Sicher“ gilt ab Fach 3, eine neue Karte braucht dafür zwei richtige Antworten. Der Stand liegt nur im `localStorage` dieses Geräts.
+- **Welche Alternativen?** Weg 1 ist immer der Standard-Weg der Tabelle. Die weiteren Wege stammen **nicht aus einer Tabelle** (die Quellen sind in der Entwicklungsumgebung nicht erreichbar), sondern aus Regeln für übliche Wege: höchstens so viele Darts wie der Standard-Weg, Aufbau über T20/T19/T18/T17 (bei 3 Darts auch T16/T15, bei 2 Darts jedes Treble oder Single), am Ende ein gängiges Doppel (D20, D16, D8, D10, D12, D18, D4, D14, Bull), nie ein Doppel oder Bull als Aufbau, möglichst verschiedene Doppel; innerhalb der Regeln entscheidet die Modellchance. Beispiele: 70 → T18 D8 / T10 D20 / T14 D14, 110 → T20 T10 D10 / T18 T16 D4 / T20 Bull. Bei 35 Resten (z. B. 170, 100, 97) gibt es so nur einen Weg. Eine echte Alternativ-Tabelle würde die Regeln ersetzen.
 
 # Wurfanalyse (Dart-Labor)
 
@@ -58,6 +66,8 @@ Online: In GitHub unter *Settings → Pages* „Deploy from a branch“, Branch 
 | `app.js` | Vergleich, Zeichnungen, Dart-Auswahl, Regler |
 | `checkout.js` | Checkout-Rechner: Wege, Standard-Tabelle, Treffermodell (ohne DOM) |
 | `checkout-ui.js` | Oberfläche des Checkout-Rechners |
+| `drill.js` | Checkout-Karteikarten: übliche Wege (Regeln) und Karteikasten nach Leitner (ohne DOM) |
+| `drill-ui.js` | Oberfläche der Karteikarten |
 | `nav.js` | Umschalten zwischen den Bereichen |
 | `video.js` | Oberfläche der Video-Messung |
 | `photo.js` | Steckwinkel per Foto messen, Wurfgeschwindigkeit schätzen |
@@ -197,7 +207,8 @@ Die Streuung (R90) hängt vor allem an der angenommenen Wurfstreuung, nicht am D
 
 ## Ideen
 
-- Scorer (501/301 mit Checkout-Hinweis aus dem Rechner), Trainingsspiele (Around the Clock, Bob's 27, Checkout-Training 121), Statistik pro Doppel
+- Scorer (501/301 mit Checkout-Hinweis aus dem Rechner), Trainingsspiele (Around the Clock, Bob's 27), Statistik pro Doppel
+- Karteikarten: Alternativ-Wege aus einer echten Checkout-Tabelle statt aus Regeln; Antwort selbst eintippen statt nur aufdecken; Wege ab 2 Darts (Reste 2–40) ausbauen
 
 - Weitere Marken und Soft-Tip-Darts
 - Mehr Flight-Formen (Kite, Pear, Vortex …)

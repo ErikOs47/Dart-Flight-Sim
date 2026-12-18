@@ -258,8 +258,46 @@ section>details>summary h2{font-size:18px}
 button.wide{width:100%;margin-top:8px}
 @media (max-width:420px){.bar{width:44px}.hero .f{font-size:22px;min-width:54px}}
 @media (min-width:860px){
-#p-checkout{display:grid;grid-template-columns:minmax(340px,400px) 1fr;grid-template-rows:auto 1fr;align-items:start}
-#p-checkout>section:first-child{position:sticky;top:64px}
-#p-checkout>#coOut{grid-column:2;grid-row:1 / span 2}
-#p-checkout>section:last-child{grid-column:1;grid-row:2}
+#coCalc{display:grid;grid-template-columns:minmax(340px,400px) 1fr;grid-template-rows:auto 1fr;align-items:start;gap:14px}
+#coCalc>section:first-child{position:sticky;top:64px}
+#coCalc>#coOut{grid-column:2;grid-row:1 / span 2}
+#coCalc>section:last-child{grid-column:1;grid-row:2}
 }
+#p-checkout{display:flex;flex-direction:column;gap:14px}
+
+/* Checkout-Karteikarten */
+.modes{display:flex;justify-content:center}
+.modes .pill button{min-height:38px;padding:4px 18px}
+.drstat{margin-top:12px}
+.drstat .note{margin:4px 0 0}
+.mu{color:var(--muted);font-weight:400}
+.drbar{display:flex;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.drbar i{display:block;height:100%}
+.drbar .ok{background:var(--ok)}
+.drbar .wip{background:var(--warn)}
+.drcard{text-align:center;padding:22px 14px 18px;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer}
+.drcard.back{text-align:left;justify-content:flex-start;cursor:default;padding:14px}
+.drnum{font-family:var(--f-head);font-weight:600;font-size:96px;line-height:1;margin:2px 0;font-variant-numeric:tabular-nums}
+.drnum.sm{font-size:inherit;font-weight:700;color:var(--ink)}
+.drsub{margin:6px 0 0;font-size:15px}
+.drsub .mu{display:block;font-size:13px;margin-top:2px}
+.drv{padding:10px 0;border-bottom:1px solid var(--line)}
+.drv:last-of-type{border-bottom:0}
+.drv .vt{margin:0 0 6px;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.drv.std .vt{color:var(--ca)}
+.drv .f{font-size:20px;min-width:52px;padding:4px 8px}
+.drv.std .f{font-size:26px;min-width:64px;padding:6px 10px}
+.drbtns{margin-top:6px}
+@media (max-width:859px){
+/* Bewertung bleibt über der Tab-Leiste sichtbar, auch wenn die Karte länger als der Bildschirm ist */
+.drbtns:has(.drrow){position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:12px;padding:8px 0 4px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.18)}
+}
+.drq{margin:6px 0;text-align:center;color:var(--muted);font-size:14px}
+.drrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drrow button{min-height:52px;font-size:16px;font-weight:500}
+.drrow .no{border-color:var(--cb);color:var(--cb)}
+.drrow .yes{background:var(--ok);border-color:var(--ok);color:#fff}
+#drShow{min-height:52px;font-size:17px}
+#drOut{max-width:560px;width:100%}
+#coDrill{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#coDrill[hidden]{display:none}

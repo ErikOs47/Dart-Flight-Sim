@@ -26,7 +26,7 @@ node test/run.js                 # Rechentests ohne Browser (Physik, Messung, R�
 
 - Kein Build, keine Abhängigkeiten, kein `package.json`.
 - Veröffentlicht über **GitHub Pages** aus `main` (Ordner `/`, `.nojekyll` vorhanden).
-- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `15`). Sonst zeigt v. a. Safari die alte Version.
+- **Cache-Busting:** Nach jeder Änderung an Code oder Daten `DATA_V` in `app.js` **und** alle `?v=` in `index.html` auf denselben neuen Wert erhöhen (aktuell `16`). Sonst zeigt v. a. Safari die alte Version.
 - Browser-Tests: Chromium und Playwright sind in Cloud-Sessions vorinstalliert (`require('playwright')`, ggf. `NODE_PATH=$(npm root -g)`). Bisher liegen keine E2E-Tests im Repo (siehe To-dos); geprüft wurde mit Wegwerf-Skripten: Seite laden, Regler per `el.value=…; el.dispatchEvent(new Event('input'))` setzen, Texte/Screenshots prüfen, `pageerror`/Konsole auf Fehler prüfen, Desktop (1200 px) **und** Handy (390 px).
 
 ## Architektur
@@ -43,6 +43,8 @@ Reines HTML/CSS/JS. Skripte werden in dieser Reihenfolge geladen (`index.html`),
 | `advisor.js` | Setup-Berater (Wirkungstabelle, Zielsuche) | – (nutzt `DartLab`) | ja |
 | `checkout.js` | Checkout-Wege, Standard-Tabelle, Treffermodell | `window.DartCheckout` (bzw. `module.exports`) | nein, läuft in Node |
 | `checkout-ui.js` | Oberfläche Checkout | – | ja |
+| `drill.js` | Checkout-Karteikarten: `variants()` (übliche Wege) und Karteikasten (Leitner) | `window.DartDrill` (bzw. `module.exports`) | nein, läuft in Node |
+| `drill-ui.js` | Oberfläche der Karteikarten (Umschalter im Checkout-Bereich) | – | ja |
 | `nav.js` | Bereiche umschalten (`.page[data-page]`, `#hash`), löst `resize` und `dartapp:page` aus | – | ja |
 | `style.css` | Layout, Hell/Dunkel (CSS-Variablen `--ca`, `--cb` …) | | |
 | `data/brands.json`, `data/brands/<marke>.json` | Dart-Datenbank (357 Darts, 10 Marken) | | |
@@ -81,6 +83,8 @@ Vier `.page`-Container, immer nur einer sichtbar: `checkout`, `vergleich` (Darts
 | `dartlabor.throws.v1` | gemerkte Video-Würfe |
 | `dartapp.tab.v1` | zuletzt geöffneter Bereich |
 | `dartapp.checkout.v1` | Checkout: Rest, Darts in der Hand, Lieblingsdoppel, Treffsicherheit |
+| `dartapp.drill.v1` | Karteikarten: Zahlenbereich, Fach je Zahl (`box`), Anzahl Antworten (`seen`), letzte Karte |
+| `dartapp.comode.v1` | Checkout-Bereich: `calc` (Rechner) oder `drill` (Karteikarten) |
 | `dartlabor.photo.v1` | zuletzt per Foto gemessene Steckwinkel und Einstecktiefen (kein Bild) |
 
 Bei inkompatiblen Formatänderungen den Schlüssel hochzählen (`.v2`), nicht still alte Daten falsch lesen. Geladene Werte immer validieren (`isFinite`, erlaubte `shape`).
@@ -145,6 +149,14 @@ Nach Einfluss auf die Aussagekraft sortiert:
 - `routes(s, k, skill)`: alle Wege (≤ k Darts, letzter Dart Doppel/Bull), Standard-Weg (falls mit k Darts möglich) zuerst, Rest nach Modellchance; `planB`, `setupShot`, `standard`, `bogeys`.
 - Modellchance: Dynamische Programmierung `V[k][s]` über alle 62 Zielfelder mit einfachem Streumodell (`SKILL`, `outcomes`) – **Annahme**, nur zum Sortieren. Standard-Weg aus Tabelle (Quelle im Code/README).
 
+## Checkout-Karteikarten (`drill.js`, `drill-ui.js`)
+
+- Im Checkout-Bereich Umschalter Rechner | Karteikarten (`#coMode`, `#coCalc` / `#coDrill`). Die Grid-Regeln für breite Bildschirme gelten für `#coCalc`, nicht mehr für `#p-checkout`.
+- `variants(s, skill, want)`: Weg 1 = Standard-Weg aus `checkout.js`; weitere Wege (max. 3 gesamt) nach Regeln, **nicht aus einer Tabelle** (Quellen-Hosts uni-muenster.de und dartbase.com sind in Cloud-Sessions gesperrt): höchstens so viele Darts wie der Standard-Weg, Aufbau T20–T17 (3 Darts: auch T16/T15; 2 Darts: jedes Treble/Single), gängiges Doppel am Ende (`DBL`), kein Doppel/Bull als Aufbau, zuerst andere Doppel, Reihenfolge nach Modellchance. Regeln stehen im Kopf von `drill.js` und im README.
+- Karteikasten: Fächer 0 (neu) bis 5; `answer()` schiebt ein Fach weiter oder zurück auf 1, `pick()` zieht gewichtet (`WEIGHT`), nie dieselbe Karte direkt nacheinander; `stats()` zählt neu / zum Üben (Fach 1–2) / sicher (3–5). `Math.random` ist für Tests austauschbar.
+- Die Prozentwerte nutzen die im Rechner gewählte Treffsicherheit (`dartapp.checkout.v1`).
+- Auf dem Handy ist die Bewertungsleiste (`.drbtns`) per `position:sticky` über der Tab-Leiste angeheftet, weil Karten mit 3 Varianten höher als der Bildschirm sind.
+
 ## Offene To-dos
 
 Mit dem Nutzer abgesprochene Reihenfolge (Schritt 1–3 sind erledigt):
@@ -160,5 +172,7 @@ Mit dem Nutzer abgesprochene Reihenfolge (Schritt 1–3 sind erledigt):
 - [ ] Bauteil-Datenbank für Schäfte, Flights, Spitzen (Länge, Masse); weitere Flight-Formen (Kite, Pear, Vortex …).
 - [ ] Dartsmind: keine öffentliche API/kein dokumentierter Export gefunden (Stand Nov. 2026). Falls der Nutzer eine Exportdatei liefert → Import der Trefferpositionen als echtes Trefferbild (inkl. seitlicher Streuung).
 - [ ] Playwright-Smoke-Test ins Repo (`test/e2e.js`), inkl. synthetischem Wurfvideo.
+- [x] Checkout-Karteikarten (Dez. 2026): zufällige Reste, 1–3 übliche Wege, Karteikasten.
+- [ ] Karteikarten: Alternativ-Wege aus einer echten Checkout-Tabelle statt aus Regeln (Nutzer liefert Tabelle oder gibt die Quell-Hosts frei); Eintippen der Antwort statt Aufdecken; Wege für Reste 2–40 ausbauen.
 - [ ] Weitere Module (Vorschlag): Scorer 501 mit Checkout-Hinweis, Trainingsspiele, Doppel-Statistik.
 - [ ] Optional: Ablenkung durch bereits steckende Darts (Gruppieren), Soft-Tip.
