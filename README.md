@@ -61,7 +61,6 @@ Online: In GitHub unter *Settings → Pages* „Deploy from a branch“, Branch 
 |---|---|
 | `CLAUDE.md` | Entwickler-/Agenten-Doku: Architektur, Schwachstellen, To-dos, Konventionen |
 | `index.html` | Oberfläche |
-| `style.css` | Layout, Hell/Dunkel-Modus |
 | `physics.js` | Physikmodell (ohne DOM, auch in Node lauffähig) |
 | `measure.js` | Wurfmessung: Auswertung der Marken, Bildverfolgung (ohne DOM) |
 | `app.js` | Vergleich, Zeichnungen, Dart-Auswahl, Regler |
