@@ -165,12 +165,12 @@ $('pest').addEventListener('click', () => {
   const a = values().angles; if (!a.length) return;
   const st = stats(a), x = activeSetup(), d = x.d, s = x.s;
   const r = LAB.speedForSteck(s, st.m);
-  if (!r) { $('pestn').textContent = 'Mit Dart ' + d.slot + ' und den eingestellten Wurfwerten (Höhe, Abstand, Nickrate, Anstellwinkel) ist ' + fmt(st.m, 1) + '° zwischen 4 und 12 m/s nicht erreichbar. Wurfwerte in Abschnitt 4 prüfen.'; return; }
+  if (!r) { $('pestn').textContent = 'Mit Dart ' + d.slot + ' und den eingestellten Wurfwerten (Höhe, Abstand, Nickrate, Anstellwinkel) ist ' + fmt(st.m, 1) + '° zwischen 4 und 12 m/s nicht erreichbar. Wurfwerte unter „Darts vergleichen“ prüfen.'; return; }
   const lo = st.sd ? LAB.speedForSteck(s, st.m + st.sd) : null, hi = st.sd ? LAB.speedForSteck(s, st.m - st.sd) : null;
   const vset = LAB.setThrowValue('v', r.v);
   $('pestn').textContent = 'Geschätzt: ' + fmt(r.v, 2) + ' m/s' + (lo && hi ? ' (Bandbreite ' + fmt(lo.v, 2) + '–' + fmt(hi.v, 2) + ' m/s)' : '') +
     ', mit Dart ' + d.slot + ' „' + d.name + '“ und den übrigen Wurfwerten wie eingestellt (Abwurfhöhe ' + fmt(+$('h').value, 2) + ' m, Abstand ' + fmt(+$('xb').value, 2) + ' m, Nickrate ' + fmt(+$('wp').value) + ' °/s, Anstellwinkel ' + fmt(+$('dl').value, 1) + '°). ' +
-    'Geschwindigkeits-Regler auf ' + fmt(vset, 1) + ' m/s gesetzt. Vorsicht: Die Schätzung gilt nur, wenn Anstellwinkel, Nickrate und Flight-Wirkung stimmen. Pendelt der Dart, steckt er steiler, als der Bogen allein ergibt, und die Schätzung fällt zu niedrig aus (Beispiel: Foto 26° ergab 5,3 m/s, die Zeitlupe desselben Spielers 6,35 m/s). Zuverlässiger: Wurf per Video messen (Abschnitt 2).';
+    'Geschwindigkeits-Regler auf ' + fmt(vset, 1) + ' m/s gesetzt. Vorsicht: Die Schätzung gilt nur, wenn Anstellwinkel, Nickrate und Flight-Wirkung stimmen. Pendelt der Dart, steckt er steiler, als der Bogen allein ergibt, und die Schätzung fällt zu niedrig aus (Beispiel: Foto 26° ergab 5,3 m/s, die Zeitlupe desselben Spielers 6,35 m/s). Zuverlässiger: Wurf per Video messen (oben unter „Video“).';
 });
 // 2. Eindringwiderstand = Bewegungsenergie in Achsrichtung beim Auftreffen / gemessene Tiefe
 function showF() { $('pfn').textContent = 'Eindringwiderstand im Modell: ' + fmt(LAB.boardF(), 1) + ' N' + (LAB.boardFIsDefault() ? ' (Standard)' : ' (aus Foto kalibriert)') + '.'; }
